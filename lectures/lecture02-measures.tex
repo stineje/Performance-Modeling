@@ -27,6 +27,37 @@ $Q$ & mean jobs waiting or in service\\
 $U$ & fraction of time busy\\ \bottomrule
 \end{tabular}
 \end{frame}
+\begin{frame}{System boundary and job lifecycle}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick]
+\node[draw,minimum width=2.3cm,minimum height=.8cm](q) at (0,0){Wait};
+\node[draw,minimum width=2.3cm,minimum height=.8cm](s) at (4,0){Service};
+\draw[->](-2,0)--(q)node[midway,above]{arrival};
+\draw[->](q)--(s)node[midway,above]{start};
+\draw[->](s)--(6.3,0)node[midway,above]{completion};
+\draw[dashed](-1.3,-.7)rectangle(5.3,.7);
+\end{tikzpicture}
+\end{center}
+Capture arrival, start and departure clocks on the same time base.
+\[
+ W=b-a,\quad S=d-b,\quad R=d-a=W+S.
+\]
+For multiple visits, add the per-visit residence times along a job's path.
+\end{frame}
+\begin{frame}{Time units and conversions}
+\begin{tabular}{lr}
+\toprule Given & In seconds\\\midrule
+120 jobs/min & $2$ jobs/s\\
+4 ms service & $.004$ s\\
+20 visits per job at 4 ms & $.080$ s/job\\
+\bottomrule
+\end{tabular}\par\medskip
+At 2 jobs/s, the node receives 40 visits/s and is busy for
+\[
+ U=40(.004)=2(.080)=.16.
+\]
+The same answer follows whether measured using per-visit or per-transaction quantities.
+\end{frame}
 \begin{frame}{Where does response time come from?}
 For job $i$ arriving at $a_i$ with service time $s_i$, let $d_{i-1}$ be the previous completion.
 \[
@@ -58,6 +89,32 @@ The accumulated number-in-system area is $2+3+1=6$ job-seconds, giving $Q=1$.
 $Q=XR=.5(2)=1$. The complete drained interval gives equality.
 \end{block}
 \end{frame}
+\begin{frame}{Draw workload occupancy over a trace}
+\begin{columns}
+\column{.47\textwidth}
+Using the earlier trace, $N(t)$ is one on $[0,1)$, two on $[1,2)$, one on $[2,4)$, zero on $[4,5)$, and one on $[5,6)$.
+\[
+ \int_0^6 N(t)\,dt=6.
+\]
+\column{.49\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=4.4cm,xlabel={Time (s)},ylabel={Jobs},xmin=0,xmax=6,ymin=0,ymax=2.4]
+\addplot[HuskerRed,thick,const plot] coordinates{(0,1)(1,2)(2,1)(4,0)(5,1)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+The integral measures job-seconds, including the job in service.
+\end{frame}
+\begin{frame}{A trace with incomplete requests}
+If a job arrives before the measurement start, only its residence inside the interval contributes to the measured occupancy. Likewise for jobs that depart after the interval.
+\[
+ A_T=\sum_i \max\{0,\min(d_i,T)-\max(a_i,0)\}.
+\]
+Use $Q=A_T/T$ for occupancy. Count only actual departures for measured throughput.
+\begin{exampleblock}{Example}
+A job that arrives at $-2$ and departs at 3 contributes 3 job-seconds to $[0,10]$, regardless of its full response of 5 s.
+\end{exampleblock}
+\end{frame}
 \begin{frame}{Open and closed workloads}
 \begin{columns}[T]
 \column{.48\textwidth}
@@ -88,6 +145,25 @@ Batch jobs & Fixed admitted population & Closed model with negligible think time
 \end{tabular}\par
 \vspace{2mm}
 The system boundary determines which arrivals and completions enter the model.
+\end{frame}
+\begin{frame}{Closed cycles versus external arrivals}
+\begin{columns}[T]
+\column{.48\textwidth}
+An open server receives demand independent of its instantaneous service availability. In a stable lossless system, the departure rate follows the external arrival rate.
+\column{.48\textwidth}
+In a closed system each departure eventually leads to a new request. Long response times slow the rate at which the fixed clients generate further requests.
+\end{columns}
+\vspace{4mm}
+A simulation with an externally generated trace and a simulation maintaining fixed population answer different workload questions.
+\end{frame}
+\begin{frame}{Queue disciplines and response distributions}
+\begin{itemize}
+\item FCFS: requests wait in arrival order, service is uninterrupted.
+\item Processor sharing: concurrent jobs share capacity.
+\item Priority scheduling: some classes are selected before others.
+\item Infinite-server delay: every arriving job begins immediately.
+\end{itemize}
+The same mean work demand may yield different waiting-time distributions across disciplines. Match the chosen discipline to the modeled resource.
 \end{frame}
 \begin{frame}{Multicenter models}
 \begin{itemize}
@@ -142,6 +218,25 @@ Mean jobs in queue & 1.5 & .429\\
 \end{tabular}\par
 \vspace{2mm}
 In a closed system, reduced response time permits additional requests from the same clients.
+\end{frame}
+\begin{frame}{A multiclass counter example}
+During 100 s, class A completes 200 jobs and consumes 20 CPU seconds. Class B completes 50 jobs and consumes 35 CPU seconds.
+\[
+ X_A=2,\quad D_{A,CPU}=.1,\quad
+ X_B=.5,\quad D_{B,CPU}=.7.
+\]
+\[
+ U_{CPU}=2(.1)+.5(.7)=.55.
+\]
+The average demand across completed jobs is $55/250=.22$ CPU s/job.
+\end{frame}
+\begin{frame}{Check measurements: utilization and overload}
+Suppose a trace has 120 arrivals, 100 departures and begins empty. The final population is 20 jobs, if all jobs are retained.
+\[
+ N(T)-N(0)=A(T)-C(T).
+\]
+A persistent increase in the number queued can indicate overload. Completion rate below arrival rate may also reflect startup and an insufficient measurement interval. Track the queue and resource busy time to distinguish these cases.
+\pyref{examples.lecture02_measures}
 \end{frame}
 \begin{frame}{Trace replay and workload selection}
 \begin{itemize}

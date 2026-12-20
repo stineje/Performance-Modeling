@@ -33,6 +33,33 @@
 \item Investigate disagreements and re-evaluate after changes.
 \end{itemize}
 \end{frame}
+\begin{frame}{Performance depends on the chosen metric}
+For a batch workload, completion rate and total makespan may dominate. An interactive workload is sensitive to response time and high-percentile latency.
+\[
+ X=\frac{\text{completed jobs}}{\text{elapsed time}},\qquad
+ \bar R=\frac{1}{n}\sum_i(d_i-a_i).
+\]
+A high completion rate is compatible with a long response when many jobs overlap. Record the units, workload, observation interval, and measurement boundary for each reported result.
+\end{frame}
+\begin{frame}{A model at three levels of abstraction}
+\begin{tabular}{p{.23\linewidth}p{.60\linewidth}}
+\toprule Level & Typical inputs and outputs\\\midrule
+Analytic & Service demands and routing; predicted resource load or response\\
+Discrete event & Individual arrivals and service events; distributions of waiting times\\
+Cycle-level & Instructions, cache events, dependencies; cycles and IPC\\\bottomrule
+\end{tabular}\par\medskip
+For a throughput bound, demand estimates may suffice. For packet delay percentiles, an event model may be necessary.
+\end{frame}
+\begin{frame}{Distinguish a workload from a system parameter}
+\begin{itemize}
+\item Workload parameters include arrival rate, requested data size, and mix of transaction classes.
+\item System parameters include service rate, number of resources, and buffering capacity.
+\item Scheduling and routing determine which resources a job visits and in what order.
+\end{itemize}
+\begin{exampleblock}{CPU example}
+An instruction count of 100 million, throughput 2 instructions/cycle, and 1 GHz clock imply $0.05$ s in the simplified execution model. Changing clock speed affects time even when IPC remains constant.
+\end{exampleblock}
+\end{frame}
 \begin{frame}{What a model should tell us}
 \begin{itemize}
 \item Which resource limits performance, and why?
@@ -93,6 +120,31 @@ After the fix, effective processing power rises to 7.5. The inference uses round
 For 16 processors, what happens to contention if the semaphore hold time remains constant?
 \end{block}
 \end{frame}
+\begin{frame}{Semaphore sensitivity: a closed repair model}
+Treat processors as a fixed circulating population with noncritical delay $t$ and exponential holding time $h$. This requires a service distribution assumption.
+\[
+ R(n)=h[1+Q(n-1)],\quad
+ X(n)=\frac{n}{t+R(n)},\quad Q(n)=X(n)R(n).
+\]
+The mean wait is $w=R-h$ and effective processors are $PP=X(t+h)$. For the illustrative $h=100$, $t=1460\,\mu$s:
+\begin{center}
+\begin{tabular}{rrr}\toprule
+Processors & Mean wait ($\mu$s)& Effective processors\\\midrule
+8&66.35&7.67\\16&284.25&13.53\\\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+\begin{frame}{Estimate where scaling stops}
+For a serialized resource visited once per cycle, $X\le1/h$.
+Thus $PP=X(t+h)\le(t+h)/h$ and $PP\le n$.
+\[
+ PP\le\min\{n,(t+h)/h\}.
+\]
+In the illustrative example, $(t+h)/h=15.6$. It explains why additional processors eventually add contention instead of proportional throughput.
+\begin{block}{Design alternatives}
+Reduce critical-section work, split independent locks, or change scheduling.
+\end{block}
+\end{frame}
 \begin{frame}{Example 2: memory-system design}
 \begin{center}
 \begin{tikzpicture}[>=Stealth,node distance=8mm]
@@ -119,6 +171,17 @@ If overlap reduces the effective penalty to 20 cycles,
  CPI=0.5+0.02(20)=0.9,\qquad IPC\approx1.11.
 \]
 The historical memory-system measurements are unavailable. These values demonstrate a simplified sensitivity calculation.
+\end{frame}
+\begin{frame}{Memory bandwidth can limit IPC}
+Suppose 8 processors each issue 1 billion instructions/s and each instruction causes an average of .02 memory transactions. Each transaction transfers 64 bytes.
+\[
+ B=8(10^9)(.02)(64)=10.24\text{ GB/s}.
+\]
+A shared memory link sustaining 8 GB/s limits aggregate instruction rate to
+\[
+ \frac{8\times10^9}{.02(64)}=6.25\times10^9\text{ instructions/s}.
+\]
+This is an illustrative bandwidth bound. Cache miss overlap, writebacks and traffic shape affect more detailed predictions.
 \end{frame}
 \begin{frame}{Example 3: scalable media streaming}
 \begin{columns}
@@ -164,6 +227,24 @@ For the historical model with loss probability $p$ and RTT $R$,
  T=\frac{(1-p)/p+W_0}{R\left[(1-p)/(pW_0)+W_0/32+9/8\right]}.
 \]
 The predicted sending rate is useful when choosing a TCP-friendly rate for a media flow.
+\end{frame}
+\begin{frame}{Independent checks for model validation}
+Consider a model with simultaneous mean throughput 10 jobs/s, mean response .8 s, and observed mean occupancy 5 jobs. Little's law predicts
+\[
+ N=XR=10(.8)=8.
+\]
+Disagreement suggests a boundary, timing, or counting problem. Check each measure independently; a simulation that prints internally consistent quantities can still share a common modeling error.
+\end{frame}
+\begin{frame}{Calibration and validation are different experiments}
+Use one measured workload to estimate parameters. Hold those parameters fixed while predicting a different workload or configuration.
+\begin{itemize}
+\item Compare absolute and relative errors for means and tail metrics.
+\item Inspect whether errors grow at high load or at resource transitions.
+\item Record both experimental and model uncertainty.
+\end{itemize}
+\begin{exampleblock}{In-class task}
+A model predicts 0.22 s when measured response is 0.20 s. Relative error is 10\%. What additional observations would establish whether a model update is justified?
+\end{exampleblock}
 \end{frame}
 \begin{frame}{Validation exercise}
 A simulator predicts 180 completions in 10 s; measurement gives 200.

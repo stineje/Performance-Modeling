@@ -48,6 +48,35 @@ A transaction enters CPU once, visits a disk with probability 0.8, and returns f
 \]
 If $X=10$/min, CPU throughput is 50 visits/min and disk throughput is 40 visits/min.
 \end{frame}
+\begin{frame}{Routing diagrams as a linear system}
+For the CPU/disk network,
+\[
+ P=\begin{bmatrix}0&.8\\1&0\end{bmatrix},\qquad
+ e=\begin{bmatrix}1\\0\end{bmatrix}.
+\]
+With column visit vector $v$, traffic equations take the form
+\[
+ (I-P^T)v=e.
+\]
+Solving yields $v_C=5,v_D=4$. Each row of $P$ describes routing from the corresponding node; exits account for the missing probability.
+\end{frame}
+\begin{frame}{A branching and feedback network}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick]
+\node[draw](c) at (0,0){CPU};\node[draw](a) at (3,1){Disk A};\node[draw](b) at (3,-1){Disk B};
+\draw[->](-2,0)--(c)node[midway,above]{entry};
+\draw[->](c)to[bend left=15]node[above]{.50}(a);
+\draw[->](a)to[bend left=15]node[below]{1}(c);
+\draw[->](c)to[bend right=15]node[below]{.25}(b);
+\draw[->](b)to[bend right=15]node[above]{1}(c);
+\draw[->](c.south)--++(0,-1.35)node[below]{exit .25};
+\end{tikzpicture}
+\end{center}
+\[
+ V_C=1+V_A+V_B,\quad V_A=.5V_C,\quad V_B=.25V_C.
+\]
+Hence $V_C=4,V_A=2,V_B=1$. A similar structure appears in Homework 1.
+\end{frame}
 \begin{frame}{A split-flow example}
 \begin{columns}
 \column{.52\textwidth}
@@ -67,6 +96,13 @@ If $X=10$/min, CPU throughput is 50 visits/min and disk throughput is 40 visits/
 \end{columns}
 The overloaded example is not a stationary finite-delay system.
 \end{frame}
+\begin{frame}{Per-node versus transaction departure rate}
+For the stable split flow with $\lambda=1$/s and branch probability .5, node 1 completes 1 visit/s; nodes 2 and 3 complete .5 visits/s each.
+\[
+ X=X_2+X_3=1\text{ job/s}.
+\]
+At $\lambda=1.5$/s, node 2 can sustain at most $1/1.5=.667$ visits/s. Node 3 receives .75/s. Their summed asymptotic completion rate is $1.4167$/s under the assumed routing and isolated queues.
+\end{frame}
 \begin{frame}{Disk capacity example}
 A 30-minute video streams at 300 kbit/s. There are eight balanced disks and 4 kB I/O requests.
 \[
@@ -77,6 +113,16 @@ At five sessions per minute,
  X_{\mathrm{disk}}=\frac{5V_{\mathrm{disk}}}{60}\approx175.8\text{ I/Os/s}.
 \]
 \footnotesize The original lecture rounds to 2100 visits and 175 I/Os/s.
+\end{frame}
+\begin{frame}{Balance media disk demand}
+Using the earlier rounded 175 I/Os/s per disk, suppose each disk can service 250 I/Os/s.
+\[
+ U_d=175/250=.70.
+\]
+With an unequal distribution, suppose one disk receives 30\% of all 1400 I/Os/s. It would require 420 I/Os/s and would be overloaded.
+\begin{block}{Design implication}
+Balanced demand matters even when aggregate device capacity exceeds aggregate offered traffic.
+\end{block}
 \end{frame}
 \begin{frame}{Determine a feasible offered load}
 For the prior split network, service demand per transaction is
@@ -121,6 +167,25 @@ when every counted customer arrives and departs within the interval.
 \end{columns}
 This example has 6 job-seconds of occupancy over 6 s.
 \end{frame}
+\begin{frame}{Little's law in finite intervals}
+For arbitrary observation windows, occupancy is determined by clipped job residence inside the window; average response of only completed jobs can use a different population.
+\[
+ \frac1T\int_0^T N(t)dt = \frac{1}{T}\sum_i R_i^{within}.
+\]
+In the long run, under stable flow and finite averages, the incomplete jobs' boundary contribution vanishes relative to $T$. The familiar identity $N=XR$ results.
+\end{frame}
+\begin{frame}{Infer a missing measure}
+A storage subsystem completes 400 requests/s and has average response 25 ms.
+\[
+ Q=400(.025)=10\text{ requests}.
+\]
+If mean active service time is 2 ms, $U=400(.002)=.8$ and
+\[
+ q=Q-U=9.2\text{ waiting requests},\quad
+ W=.025-.002=.023\text{ s}.
+\]
+A mean number may be fractional even though each instantaneous queue length is integer.
+\end{frame}
 \begin{frame}{Checking a media-cache result}
 Mean file size from a 1:4 mixture of 50 and 500 MB files is 410 MB. Streaming at 0.5 MB/s takes 820 s.
 \[
@@ -144,6 +209,25 @@ These are mean jobs, not mean processors allocated. A job can request more than 
 \begin{block}{Exercise}
 Which trace fields would be necessary to estimate the mean number of allocated processors?
 \end{block}
+\end{frame}
+\begin{frame}{A stronger constraint on cache hit fraction}
+Let $h$ be hit fraction, $\lambda=15$/min, and mean duration 820 s. Each concurrent hit streams at $b=.5$ MB/s.
+\[
+ B_{disk}=h\lambda Rb=h(.25)(820)(.5)=102.5h.
+\]
+Available bandwidth 8 MB/s implies $h\le8/102.5=.07805$ under this disk-streaming model.
+\begin{exampleblock}{Interpretation}
+A predicted hit fraction .33 would require 33.825 MB/s, exceeding the stated device capability.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Vegas: backlog is a difference in expected rates}
+Expected sending rate at an empty path: $W/R_0$. Actual rate: $W/R$.
+Multiplying their difference by the base RTT gives an estimated queued packet count:
+\[
+ (W/R_0-W/R)R_0=W(1-R_0/R).
+\]
+For $W=24$, $R_0=.04$ s, $R=.06$ s, the estimated backlog is 8 packets. With thresholds 2 and 4, the window decreases to 23.
+\pyref{examples.lecture03_laws}
 \end{frame}
 \begin{frame}{TCP Vegas and backlog}
 Given a congestion window $W$, measured RTT $R$, and minimum RTT $R_0$,

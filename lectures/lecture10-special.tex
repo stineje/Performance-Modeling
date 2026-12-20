@@ -25,6 +25,17 @@ $r$ & 0.5 & 1 & 2.3 & 3\\
 $P$ & 0.393 & 0.632 & 0.900 & 0.950\\\bottomrule
 \end{tabular}
 \end{frame}
+\begin{frame}{Which type of distribution should represent an input?}
+\begin{tabular}{p{.27\linewidth}p{.57\linewidth}}
+\toprule Distribution & Example workload use\\\midrule
+Exponential & Memoryless interarrival or service time\\
+Pareto & Heavy-tailed file size or job duration\\
+Weibull & Lifetime with time-varying hazard\\
+Geometric & Number of CPU visits before termination\\
+Zipf & Rank-ordered file popularity\\\bottomrule
+\end{tabular}\par\medskip
+Choose by workload properties and validation data. Parameters alone do not establish an adequate fit.
+\end{frame}
 \begin{frame}{Pareto and the heavy tail}
 \begin{columns}
 \column{.50\textwidth}
@@ -56,6 +67,15 @@ If $\alpha>m$, the integral converges and equals
 \]
 For $\alpha\le m$, the integral diverges. A Pareto law can have finite mean and infinite variance simultaneously.
 \end{frame}
+\begin{frame}{Pareto quantiles and tail sensitivity}
+Solve $F(x)=q$:
+\[
+ x_q=\frac{k}{(1-q)^{1/\alpha}}.
+\]
+For $k=10$, $\alpha=1.5$, median is $15.874$, and the 99th percentile is $215.443$.
+At threshold 100, the object tail is $10^{-1.5}=.03162$.
+A small change in shape at fixed minimum produces a substantial difference in tail probability and moments.
+\end{frame}
 \begin{frame}{Mass-weighted CDF}
 \[
  F_m(y)=\frac{\int_0^y xf_X(x)\,dx}{\Rmean[X]}.
@@ -86,6 +106,24 @@ At 1000 units, the Pareto tail still holds about 17.1\% of the total mass.
 \end{tikzpicture}
 \end{columns}
 \end{frame}
+\begin{frame}{Mass-weighted distribution: derive the Pareto case}
+With $\alpha>1$, expected object size is $\alpha k/(\alpha-1)$.
+\[
+ F_m(y)=\frac{\int_k^y \alpha k^\alpha x^{-\alpha}dx}
+ {\alpha k/(\alpha-1)}
+ =1-(k/y)^{\alpha-1}\quad(y\ge k).
+\]
+The complementary mass distribution at 1000 MB for $(k,\alpha)=(10,1.5)$ is .1 although only .001 of objects exceed that threshold.
+\end{frame}
+\begin{frame}{The tail can dominate a byte-limited resource}
+\begin{center}
+\begin{tabular}{rrr}\toprule
+File threshold (MB)&Fraction of files above&Fraction of bytes above\\\midrule
+20&.35355&.70711\\100&.03162&.31623\\1000&.00100&.10000\\\bottomrule
+\end{tabular}
+\end{center}
+A count-based cache or sampling scheme can understate the resource effect of rare large objects. Resource utilization depends on demand in bytes or service time, along with popularity and access rate.
+\end{frame}
 \begin{frame}{Weibull and fit comparison}
 \[
  F(x)=1-\exp[-(x/\beta)^\alpha].
@@ -112,6 +150,15 @@ For scale $\beta$ and shape $\alpha$,
 \item $\alpha>1$: increasing hazard.
 \end{itemize}
 \end{frame}
+\begin{frame}{Weibull parameter conventions}
+Two equivalent forms occur in the course notes and fitting programs:
+\[
+ F(x)=1-e^{-(x/\beta)^\alpha}
+     =1-e^{-\lambda x^\alpha},\quad \lambda=\beta^{-\alpha}.
+\]
+Here $\beta$ has units of time and $\lambda$ has units of time$^{-\alpha}$.
+For $\alpha=1$, scale is $1/\lambda$; for other shapes, taking scale as simply $1/\lambda$ is dimensionally incorrect.
+\end{frame}
 \begin{frame}{Distribution fitting with measured interarrival data}
 For positive observations with mean $m$ and variance $v$, the moment-based lognormal parameters are
 \[
@@ -124,6 +171,37 @@ The exponential fit uses $\lambda=1/m$. For a Pareto tail,
 Fit a line to the positive CCDF values to estimate $\alpha$ and $k$.
 \par\vfill\scriptsize\texttt{python3 -m examples.fit\_cdfs data/samples.txt --mode cdffit}
 \end{frame}
+\begin{frame}{Empirical CCDF from sorted observations}
+For observations $(2,4,4,10)$,
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Threshold& 2&4&10\\\midrule
+$F_{emp}(x)$&.25&.75&1\\
+$1-F_{emp}(x)$&.75&.25&0\\\bottomrule
+\end{tabular}
+\end{center}
+The final zero is required for the empirical distribution. Exclude the zero point from logarithmic survival plots, where its logarithm is undefined.
+\end{frame}
+\begin{frame}{Gamma and lognormal as additional candidates}
+Gamma with shape $a$ and scale $b$:
+\[
+ \Rmean[X]=ab,\qquad\mathrm{Var}(X)=ab^2 .
+\]
+A lognormal has $\ln X\sim N(\mu,\sigma^2)$:
+\[
+ \Rmean[X]=e^{\mu+\sigma^2/2},\quad
+ \mathrm{Var}(X)=\Rmean[X]^2(e^{\sigma^2}-1).
+\]
+The Python fitting helper estimates gamma and Weibull via likelihood and lognormal via moment matching.
+\end{frame}
+\begin{frame}{Measure predictive fit on held-out data}
+After parameter estimation, use separate held-out observations to evaluate
+\[
+ D=\sup_x |F_{emp}(x)-F_{model}(x)|.
+\]
+Evaluate both sides of empirical CDF jumps because the empirical CDF is discontinuous.
+The Homework 2 synthetic dataset gives $D=.23527$ for exponential and $.19888$ for lognormal. Also inspect tail probabilities relevant to the resource model.
+\end{frame}
 \begin{frame}{How to evaluate the fitted distribution}
 \begin{enumerate}
 \item Collect observations within a stationary period.
@@ -135,6 +213,13 @@ Fit a line to the positive CCDF values to estimate $\alpha$ and $k$.
 Run the fitting tutorial on the synthetic interarrival data. Compare the exponential, gamma, Weibull, lognormal and Pareto curves.
 \end{block}
 \par\vfill\scriptsize\texttt{python3 -m examples.fit\_cdfs data/samples.txt --mode tutorial}
+\end{frame}
+\begin{frame}{Derive the geometric expectation intuitively}
+Let $G$ be the number of independent attempts until the first success, probability $p$. One attempt is always made. With probability $1-p$, the remaining number of attempts has the same distribution.
+\[
+ \Rmean[G]=1+(1-p)\Rmean[G]\quad\Rightarrow\quad\Rmean[G]=1/p.
+\]
+For $p=.25$ and a mean service of .04 s per attempt, expected work is $4(.04)=.16$ s.
 \end{frame}
 \begin{frame}{Geometric and probability-generating function}
 For a success probability $p$ on each trial,
@@ -149,5 +234,19 @@ For a success probability $p$ on each trial,
 \]
 For $p=.2$, the first two moments are 5 and 45.
 \pyref{examples.lecture10_special}
+\end{frame}
+
+\begin{frame}{Geometric moments from the generating function}
+Let $q=1-p$. Differentiate $G(z)=pz/(1-qz)$:
+\[
+ G'(z)=\frac{p}{(1-qz)^2},\quad
+ G''(z)=\frac{2pq}{(1-qz)^3}.
+\]
+Since $G''(1)=\Rmean[G(G-1)]$,
+\[
+ \Rmean[G^2]=\frac{2-p}{p^2},
+ \quad\mathrm{Var}(G)=\frac{1-p}{p^2}.
+\]
+For $p=.25$, mean 4, second moment 28, variance 12 and CV $.8660$.
 \end{frame}
 \end{document}

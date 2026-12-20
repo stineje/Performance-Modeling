@@ -22,6 +22,26 @@ A random variable maps outcomes to numerical values. Examples include processor 
 \]
 For discrete $X$, its probabilities sum to one. A CDF is nondecreasing, right-continuous and has limits 0 and 1.
 \end{frame}
+\begin{frame}{From experimental outcomes to a random variable}
+A service trace contains requests for 1, 2, 4 or 8 processor cores. Sampling a request is the experiment; its processor count is the random variable.
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+Cores &1&2&4&8\\\midrule
+Count&20&30&40&10\\
+Probability&.20&.30&.40&.10\\\bottomrule
+\end{tabular}
+\end{center}
+Dividing each count by 100 gives a discrete empirical PMF. Check that it sums to one. The counts in this example are synthetic.
+\end{frame}
+\begin{frame}{A probability refresher for workload modeling}
+For events $A,B$ with $P(B)>0$,
+\[
+ P(A\cup B)=P(A)+P(B)-P(A\cap B),
+\quad P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+\]
+Independence means $P(A\cap B)=P(A)P(B)$.
+For events that partition the sample space, overall probability is the sum of class-conditional probabilities weighted by class probabilities.
+\end{frame}
 \begin{frame}{Probability mass and cumulative probability}
 For a discrete variable, $F(k)-F(k^-)=P(X=k)$.
 \begin{exampleblock}{Illustrative processor request distribution}
@@ -36,6 +56,39 @@ $F(k)$&.25&.75&1.00\\\bottomrule
 \]
 \end{exampleblock}
 For a continuous variable the probability of exactly one value is zero.
+\end{frame}
+\begin{frame}{A discrete CDF is a staircase}
+\begin{columns}
+\column{.46\textwidth}
+For the earlier four-point PMF,
+\[
+ F(x)=\begin{cases}
+ 0&x<1\\
+ .2&1\le x<2\\
+ .5&2\le x<4\\
+ .9&4\le x<8\\
+ 1&x\ge8.
+ \end{cases}
+\]
+\column{.50\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.6cm,xlabel={Processor cores},ylabel={$F(x)$},xmin=0,xmax=9,ymin=0,ymax=1.1]
+\addplot[HuskerRed,thick,const plot] coordinates{(0,0)(1,.2)(2,.5)(4,.9)(8,1)(9,1)};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+A point probability equals the size of a jump at that point.
+\end{frame}
+\begin{frame}{A conditional PMF calculation}
+Using the same processor distribution, define class $B=\{X\ge4\}$.
+\[
+ P(B)=.4+.1=.5,\quad P(X=4\mid B)=.4/.5=.8.
+\]
+The conditional mean is
+\[
+ \Rmean[X\mid X\ge4]=4(.8)+8(.2)=4.8.
+\]
+The aggregate mean will depend on this value and the fraction of jobs in the class.
 \end{frame}
 \begin{frame}{Discrete uniform and file popularity}
 \[
@@ -64,6 +117,17 @@ Hence $p(1)=.278$ and $p(20)=.0139$. A small number of popular files can account
 \end{axis}
 \end{tikzpicture}
 \end{columns}
+\end{frame}
+\begin{frame}{The finite Zipf normalizer changes with exponent}
+For catalog size $M$, weights are $w_k=k^{-(1+\alpha)}$.
+\[
+ P(\mathrm{top}\ m)=
+ \frac{\sum_{k=1}^m w_k}{\sum_{k=1}^M w_k}.
+\]
+For $M=8,\alpha=0$, $H_8=2.717857$, and top-two requests account for $.551905$ of demand. A uniform catalog would allocate $.25$ to the top two files.
+\begin{block}{Cache implication}
+Higher request probability can make a small number of objects relevant to a large fraction of accesses.
+\end{block}
 \end{frame}
 \begin{frame}{Uniform CDFs}
 \begin{columns}
@@ -94,6 +158,27 @@ For the discrete uniform law on $20,\ldots,29$,
 \]
 The general discrete formula for an inclusive interval is $F(b)-F(a^-)$.
 \end{frame}
+\begin{frame}{Draw a discrete variable using a uniform draw}
+To sample from the four-point CDF, generate $U\in[0,1)$ and choose the first CDF threshold greater than $U$.
+\par\medskip
+\begin{tabular}{lr}
+\toprule Uniform interval & Output\\\midrule
+$[0,.2)$&1\\$[.2,.5)$&2\\$[.5,.9)$&4\\$[.9,1)$&8\\\bottomrule
+\end{tabular}\par\medskip
+For $U=.73$, the selected value is 4. The interval lengths reproduce the required probabilities.
+\end{frame}
+\begin{frame}{Tails and percentile questions}
+For a continuous variable $X$, the upper tail (CCDF) is
+\[
+ \overline F(x)=P(X>x)=1-F(x).
+\]
+The median $m$ typically solves $F(m)=.5$; for exponential .05,
+\[
+ m=-\ln(.5)/.05=13.863,\quad
+ x_{.95}=-\ln(.05)/.05=59.915.
+\]
+The mean of 20 exceeds the median because of the right tail.
+\end{frame}
 \begin{frame}{Exponential distribution}
 \[
  F(x)=1-e^{-\lambda x},\quad x\ge0.
@@ -122,6 +207,25 @@ A uniform draw of 0.5 gives $X=13.8629$. A draw of 0.9 gives $X=46.0517$.
 \end{exampleblock}
 Use a fixed seed when comparing debugging or teaching results.
 \pyref{solutions.assignment05}
+\end{frame}
+\begin{frame}{Expectation: processor counts}
+For $X$ taking values 1, 2, 4, 8 with probabilities .2,.3,.4,.1,
+\[
+ \Rmean[X]=1(.2)+2(.3)+4(.4)+8(.1)=3.2.
+\]
+\[
+ \Rmean[X^2]=1(.2)+4(.3)+16(.4)+64(.1)=14.2.
+\]
+In a long job sequence, 3.2 is the long-run mean number of requested cores. It need not be an actually observed processor count.
+\end{frame}
+\begin{frame}{A population-of-cores application}
+Suppose arrivals and completions have rate 5 jobs/s. Each job runs for a mean of 2 s, independent of requested cores $X$.
+\[
+ \Rmean[X T]=\Rmean[X]\Rmean[T]=3.2(2)=6.4
+\]
+core-seconds per completed job. The average allocated cores are $5(6.4)=32$ if cores are held during runtime.
+If runtime and processor count are dependent, measure their joint mean instead.
+\pyref{examples.lecture08_random_variables}
 \end{frame}
 \begin{frame}{Discrete expected values}
 \[

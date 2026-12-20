@@ -25,6 +25,17 @@ A valid density is nonnegative and integrates to one.
 $f(x)=1/60$ on the interval and zero elsewhere. Probability of $30\le X\le60$ is $30/60=.5$.
 \end{exampleblock}
 \end{frame}
+\begin{frame}{A density is a rate of accumulated probability}
+For small $\Delta x$,
+\[
+ P(x<X\le x+\Delta x)=F(x+\Delta x)-F(x)
+ \approx f(x)\Delta x.
+\]
+If $x$ is measured in seconds, density is per second. Probability is dimensionless. A density may exceed one at a point, provided its total integral is one.
+\begin{block}{Example}
+A uniform density on a .1-second interval has height 10/s and integrates to one.
+\end{block}
+\end{frame}
 \begin{frame}{Validity check for probability densities}
 For $f(x)=2x$ on $0\le x\le.5$, the total area is
 \[
@@ -37,6 +48,27 @@ For $g(x)=e^{-4x}+1.5e^{-2x}$ when $x\ge0$:
 \]
 Since $g(x)\ge0$, this is a valid density.
 \pyref{solutions.assignment05}
+\end{frame}
+\begin{frame}{Find a normalization constant}
+Let $f(x)=cx$ for $0\le x\le4$ and zero elsewhere.
+\[
+ 1=\int_0^4cx\,dx=8c\quad\Rightarrow\quad c=1/8.
+\]
+\[
+ F(x)=\begin{cases}
+ 0&x<0\\x^2/16&0\le x\le4\\1&x>4.
+ \end{cases}
+\]
+The probability of falling between 1 and 3 is $(9-1)/16=.5$. This model appears in Homework 2.
+\end{frame}
+\begin{frame}{General moments use the same expectation rule}
+For a function $g$, $\Rmean[g(X)]=\int g(x)f(x)dx$ when $X$ is continuous and the integral exists.
+For the preceding triangular density:
+\[
+ \Rmean[X]=\int_0^4 x(x/8)dx=8/3,
+\quad \Rmean[X^2]=\int_0^4 x^2(x/8)dx=8.
+\]
+Then $\sigma^2=8/9$ and $CV=\sqrt{8/9}/(8/3)=.3536$.
 \end{frame}
 \begin{frame}{Exponential density and moments}
 \[
@@ -75,6 +107,22 @@ The residual lifetime is distributed like the original lifetime.
 With exponential service times, the expected remaining service time stays equal to $1/\lambda$.
 \end{exampleblock}
 \end{frame}
+\begin{frame}{Derive variance and units}
+By expanding the squared deviation around the mean $\mu=\Rmean[X]$,
+\[
+ \Rmean[(X-\mu)^2]=\Rmean[X^2]-2\mu\Rmean[X]+\mu^2
+                   =\Rmean[X^2]-\mu^2.
+\]
+Variance for service time in seconds is measured in s$^2$, standard deviation in seconds, and CV has no units. Scaling service by $a>0$ multiplies mean by $a$, variance by $a^2$, and leaves CV unchanged.
+\end{frame}
+\begin{frame}{Memorylessness: a numerical interpretation}
+With rate .2/s and elapsed time 5 s, compute the chance that a service will last beyond another 3 s.
+\[
+ \frac{P(X>8)}{P(X>5)}=
+ \frac{e^{-1.6}}{e^{-1}}=e^{-.6}=.548812.
+\]
+The conditional model for the remaining time is exponential with mean 5 s. The elapsed service time does not reveal progress for this distribution.
+\end{frame}
 \begin{frame}{Variance measures relative spread}
 \begin{columns}[T]
 \column{.48\textwidth}
@@ -101,6 +149,18 @@ Moments follow from derivatives:
  \Rmean[X^k]=(-1)^k\left.\frac{d^kX^*(s)}{ds^k}\right|_{s=0}.
 \]
 \end{frame}
+\begin{frame}{Transforms of independent sums}
+For independent nonnegative $X,Y$,
+\[
+ (X+Y)^*(s)=\Rmean[e^{-sX}e^{-sY}]
+          =X^*(s)Y^*(s).
+\]
+If $X$ and $Y$ are exponential with common rate $\lambda$, the sum has transform $(\lambda/(s+\lambda))^2$.
+\[
+ \Rmean[X+Y]=2/\lambda,\quad\mathrm{Var}(X+Y)=2/\lambda^2.
+\]
+The product factorization requires independence; it illustrates why a transform can simplify convolution.
+\end{frame}
 \begin{frame}{Laplace moments: differentiation}
 For exponential $X$,
 \[
@@ -115,6 +175,38 @@ For exponential $X$,
  \left.\frac{2\lambda}{(\lambda+s)^3}\right|_0=\frac2{\lambda^2}.
 \]
 The signs alternate because each derivative introduces a factor $-X$.
+\end{frame}
+\begin{frame}{Numerical example: sample statistics}
+For observations 1, 2, 4 and 5:
+\[
+ \bar x=3,\quad \overline{x^2}=\frac{1+4+16+25}{4}=11.5,
+\]
+\[
+ \hat\sigma^2=11.5-9=2.5,\qquad
+ CV=\sqrt{2.5}/3=.5270.
+\]
+The variance estimate with divisor $n-1$ is $10/3$. Follow the specified convention in each exercise and report it alongside the result.
+\end{frame}
+\begin{frame}{Random samples and estimation uncertainty}
+For independent samples with finite variance, the variance of the sample mean is $\sigma^2/n$.
+\[
+ SE(\bar X)=\sigma/\sqrt n.
+\]
+For exponential rate .2/s, $\sigma=5$ s. At $n=10,1000,100000$, standard errors are 1.581, .1581, and .01581 s.
+A queueing trace has correlated waiting times, so this independent-sample formula cannot be applied directly to individual waiting-time observations.
+\end{frame}
+\begin{frame}{Reproducible inverse-transform experiment}
+The seed is held fixed independently for each run. With exponential rate .2/s and seed 4233, the Homework 2 solution gives
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Samples&Mean&Population variance&CV\\\midrule
+10&9.9043&78.8072&.8963\\
+1000&5.0802&26.1226&1.0061\\
+100000&5.0053&24.9203&.9973\\\bottomrule
+\end{tabular}
+\end{center}
+The theoretical target is $(5,25,1)$. The short run illustrates sample variability.
+\pyref{solutions.homework02}
 \end{frame}
 \begin{frame}{Estimate moments from samples}
 For $m$ observations,

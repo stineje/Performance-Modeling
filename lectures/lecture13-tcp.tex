@@ -24,6 +24,20 @@
 \end{itemize}
 The model estimates the steady-state packet sending rate of a bulk transfer.
 \end{frame}
+\begin{frame}{Throughput, goodput, and window limit}
+The source defines throughput in packets transmitted per second, including retransmitted packets. Goodput counts unique successfully delivered data.
+\[
+ B_{window}=W_{max}/R.
+\]
+With $W_{max}=64$ and RTT .08 s, the window cap is 800 packets/s. If packets carry 1000 bytes of payload, the corresponding raw payload transmission cap is 6.4 Mbit/s before retransmissions and other effects.
+\end{frame}
+\begin{frame}{Congestion avoidance with delayed ACKs}
+If each ACK acknowledges approximately $b$ packets and increases the window by $1/W$, then about $W/b$ ACKs arrive each RTT.
+\[
+ \Delta W\approx (W/b)(1/W)=1/b.
+\]
+With $b=2$, the window increases by roughly .5 packets each round. A window of 10 requires about 20 rounds to reach 20 in absence of loss and any cap.
+\end{frame}
 \begin{frame}{Window evolution across congestion epochs}
 \begin{center}
 \begin{tikzpicture}
@@ -45,6 +59,28 @@ The model estimates the steady-state packet sending rate of a bulk transfer.
  Loss-event probability $p$, RTT, timeout $T_0$, ACK ratio $b$, and advertised window limit $W_{\max}$.
 \end{block}
 \end{frame}
+\begin{frame}{Loss epoch: expected successful packets before loss}
+Under independent Bernoulli packet loss trials before the next loss, let $L$ be successful packets before a loss.
+\[
+ P(L=k)=(1-p)^k p,\quad k\ge0
+\]
+\[
+ \Rmean[L]=(1-p)/p.
+\]
+For $p=.01$, expected number of successes is 99. In the Padhye model, round-level loss dependencies and counting recovery transmissions lead to the additional terms in the full formula.
+\end{frame}
+\begin{frame}{A simple congestion-avoidance scaling argument}
+Ignoring timeouts, assume a sawtooth window increases between $W/2$ and $W$, by $1/b$ per RTT.
+\[
+ \text{rounds per epoch}\approx bW/2,\quad
+ \text{packets}\approx (3W/4)(bW/2)=3bW^2/8.
+\]
+Equating packets to about $1/p$ gives $W\approx\sqrt{8/(3bp)}$ and
+\[
+ B\approx\frac{3W}{4R}=\frac1{R\sqrt{2bp/3}}.
+\]
+This fluid approximation explains the inverse square-root loss term.
+\end{frame}
 \begin{frame}{Why expected packets and time determine rate}
 A loss epoch contains rounds of successful transmissions followed by loss recovery.
 If $Y$ counts packets sent and $A$ is elapsed time for an epoch,
@@ -56,6 +92,13 @@ With independent loss trials of probability $p$ before the first loss, the expec
 \item Congestion avoidance grows the window between loss events.
 \item Recovery and timeout sequences contribute additional packets and elapsed time.
 \end{itemize}
+\end{frame}
+\begin{frame}{Timeouts and exponential backoff}
+The full model accounts for successive timeouts using a capped retransmission backoff. Its expression includes
+\[
+ f(p)=1+p+2p^2+4p^3+8p^4+16p^5+32p^6.
+\]
+The expected time spent waiting during timeout epochs increases with loss and the initial timeout $T_0$. At low loss this contribution may be small. At substantial loss, omitting it can overestimate throughput.
 \end{frame}
 \begin{frame}{Padhye approximate throughput}
 \small
@@ -103,6 +146,16 @@ At $p=.01$ the approximation gives about 70.7 packets/s.
 \end{columns}
 \end{frame}
 
+\begin{frame}{RTT sensitivity under the approximate model}
+At fixed loss $p=.01$, timeout .4 s, window cap 64, and $b=2$:
+\begin{center}
+\begin{tabular}{rrr}\toprule
+RTT (s)&Window cap (pkt/s)&Predicted rate (pkt/s)\\\midrule
+.04&1600&176.64\\.08&800&97.27\\.16&400&51.24\\\bottomrule
+\end{tabular}
+\end{center}
+Longer round-trip time lowers the predicted rate. The timeout term is held constant in this controlled comparison; in a measured system, retransmission timeout can vary with RTT.
+\end{frame}
 \begin{frame}{Full Reno model from Padhye et al.}
 \small
 The unconstrained mean congestion window and timeout loss function are
@@ -145,6 +198,24 @@ $p$ & Approx. (pkt/s) & Full (pkt/s)\\\midrule
 \vspace{2mm}
 Illustrative model inputs $R=.1$ s, $T_0=1$ s, $b=2$, $W_{\max}=64$. These are analytic comparisons, not measurements.
 \pyref{examples.lecture13_tcp}
+\end{frame}
+\begin{frame}{Compare models across a validation interval}
+Suppose a bulk transfer is observed for 100 s and sends 9700 packets. An analytic prediction of 97.27 packets/s implies
+\[
+ \widehat N=9727,\qquad
+ \frac{|9727-9700|}{9700}=.00278.
+\]
+The normalized count error is about 0.28\%. This example is illustrative. A real validation uses the observed RTT, loss probabilities, timeout behavior, and window constraints for each connection.
+\end{frame}
+\begin{frame}{Vegas: feedback based on estimated queue growth}
+\[
+ \Delta=W(R-R_0)/R.
+\]
+For $W=24,R=.06,R_0=.04$, $\Delta=8$ packets. With $\alpha=2,\beta=4$, decrease window to 23.
+\begin{block}{Model distinction}
+Reno reacts strongly to loss indicators. Vegas also uses changes in RTT as an estimate of queued traffic. Both descriptions are simplified historical congestion-control models.
+\end{block}
+\pyref{solutions.homework02}
 \end{frame}
 \begin{frame}{Validation and limitations}
 The original study used bulk transfers between US and European hosts and compared predicted packet counts against observed counts.

@@ -26,6 +26,16 @@ With Poisson arrivals and exponential service, an arrival can encounter other jo
  R=S(1+Q)=S(1+\lambda R).
 \]
 \end{frame}
+\begin{frame}{An arrival observes a biased time distribution}
+With fixed spacing of 5 s and fixed service 3 s, the server is busy 60\% of time, but every arrival finds it idle.
+\[
+ Q=.6,\quad \Rmean[Q_{arrival}]=0.
+\]
+For a Poisson arrival process in equilibrium, the PASTA property makes the observed distribution agree with the time distribution.
+\begin{block}{Consequence}
+The assumption used to connect an arrival observation to mean occupancy is a central modeling step.
+\end{block}
+\end{frame}
 \begin{frame}{Arrival observations and the service seen}
 With Poisson arrivals, arriving jobs sample the stationary queue distribution (PASTA).
 For exponential service, memorylessness gives mean remaining service $S$.
@@ -57,6 +67,38 @@ For $\lambda=.2$/s and $S=3$ s,
 \end{tikzpicture}
 \end{columns}
 \end{frame}
+\begin{frame}{An independent M/M/1 derivation}
+Let $\mu=1/S$. In a stable birth--death chain, neighboring state flows satisfy
+\[
+ p_n\lambda=p_{n+1}\mu,\quad p_n=p_0\rho^n,
+ \quad \rho=\lambda/\mu.
+\]
+Normalize the geometric series to obtain $p_0=1-\rho$.
+\[
+ Q=\sum_{n\ge0}n(1-\rho)\rho^n=\frac{\rho}{1-\rho};
+ \quad R=Q/\lambda=\frac S{1-\rho}.
+\]
+The distribution's existence requires $\rho<1$.
+\end{frame}
+\begin{frame}{How quickly can mean response increase?}
+For $S=.1$ s,
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$\rho$&$\lambda$ (jobs/s)&$R$ (s)&$Q$\\\midrule
+.2&2&.125&.25\\.5&5&.200&1\\.8&8&.500&4\\.9&9&1.000&9\\.95&9.5&2.000&19\\\bottomrule
+\end{tabular}
+\end{center}
+At high utilization a small increase in arrival rate produces a large response increase. This matters for peak-load capacity planning and the simulation exercise in Homework 1.
+\end{frame}
+\begin{frame}{Open network: stability and length per center}
+For each node, $\lambda_k=\lambda V_k$ and $U_k=\lambda D_k$.
+\[
+ R_{visit,k}=\frac{S_k}{1-U_k},\quad
+ Q_k=X_kR_{visit,k}.
+\]
+In the lecture's two-center example, $Q_1=.2(7.5)=1.5$, $Q_2=.8(5)=4$. Total $Q=5.5=.2(27.5)$.
+The capacity bound is $1/\max(3,4)=.25$ transactions/s.
+\end{frame}
 \begin{frame}{Open network example}
 $\lambda=.2$/s, $S_1=3$ s, $S_2=1$ s, $V_1=1$, $V_2=4$.
 \[
@@ -81,6 +123,17 @@ At $n=1$, no other customer is present:
 \]
 Use this base case to build the next population's average queue lengths.
 \end{frame}
+\begin{frame}{Machine repair model}
+A fixed population of machines alternates between operating (mean $Z$) and a single repair server (mean $S$).
+\[
+ R(n)=S[1+Q(n-1)],\quad X(n)=\frac{n}{Z+R(n)},\quad
+ Q(n)=X(n)R(n).
+\]
+\begin{exampleblock}{Two machines}
+For $S=2$, $Z=8$, $Q(1)=2/10=.2$. Then $R(2)=2.4$, $X(2)=2/10.4=.1923$ and $Q(2)=.4615$.
+\end{exampleblock}
+A fixed population prevents an unbounded increase in the number at the repair server.
+\end{frame}
 \begin{frame}{Closed-network MVA}
 With single-class product-form FCFS exponential service centers:
 \[
@@ -93,6 +146,19 @@ With single-class product-form FCFS exponential service centers:
 \end{aligned}
 \]
 Delay center residence equals its demand; it does not incur queueing.
+\end{frame}
+\begin{frame}{MVA implementation from the recurrence}
+For each population, calculate all new residence times using queue lengths from the previous population, then update the whole queue vector.
+\begin{block}{Pseudocode}
+\ttfamily\small
+q = [0, 0]\\
+for n = 1, ..., N:\\
+\hspace{3mm}r[k] = D[k] * (1 + q[k])\\
+\hspace{3mm}R = sum(r)\\
+\hspace{3mm}X = n / (Z + R)\\
+\hspace{3mm}q[k] = X * r[k]
+\end{block}
+The recursion requires $O(NK)$ arithmetic for $K$ centers and stores one vector per measure.
 \end{frame}
 \begin{frame}{MVA worked iteration: $N=1$}
 Example network: two centers with $D_1=3$ s, $D_2=4$ s, and think time $Z=10$ s.
@@ -136,6 +202,25 @@ $N$ & $X$ (jobs/s)& $R$ (s) & $U_1$ & $U_2$\\\midrule
 \vspace{2mm}
 As population increases, node 2 approaches saturation. Response rises substantially even as throughput approaches its limit.
 \pyref{examples.lecture06_mva}
+\end{frame}
+\begin{frame}{Approximate MVA for a large population}
+A simplified approximation replaces $Q_k(N-1)$ by $(N-1)Q_k(N)/N$.
+Using $Q_k(N)=NR_k/(Z+R)$ yields implicit equations
+\[
+ R_k\approx D_k\left[1+(N-1)\frac{R_k}{Z+R}\right].
+\]
+The original notes present this as an alternative approximation. It can be solved iteratively, but the exact recursion for a single-class product-form model is straightforward for moderate population.
+\end{frame}
+\begin{frame}{Visualize the bottleneck transition}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.75\linewidth,height=4cm,xlabel={Population},ylabel={Throughput (jobs/s)},xmin=0,xmax=32,ymin=0,ymax=7.5,legend pos=south east]
+\addplot[HuskerRed,thick,mark=*] coordinates{(1,.93458)(2,1.81080)(4,3.35006)(8,5.39598)(16,6.51108)(32,6.66265)};\addlegendentry{MVA}
+\addplot[Ink,dashed,domain=1:32,samples=80]{min(1/.15,x/1.07)};\addlegendentry{Capacity bound}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\small Illustrative demand pair from Homework 1 with think time .8 s. The high-population limit is set by the larger demand .15 s/job.
 \end{frame}
 \begin{frame}{Bottleneck bounds and numerical exploration}
 \[

@@ -26,6 +26,17 @@ For a job with exponential service rate $\lambda_i$ in class $i$,
 \]
 Condition on relevant workload or system state.
 \end{frame}
+\begin{frame}{A complete probability partition}
+Suppose job classes A and B have probabilities .7 and .3. If the conditional event probabilities are .1 and .4,
+\[
+ P(E)=P(E\mid A)P(A)+P(E\mid B)P(B)=.19.
+\]
+Bayes' rule then gives
+\[
+ P(B\mid E)=.4(.3)/.19=.6316.
+\]
+An observation can change the probability assigned to each class.
+\end{frame}
 \begin{frame}{Total expectation and variance}
 For discrete classes $Y$ with probabilities $a_i$,
 \[
@@ -38,6 +49,14 @@ Equivalently, total variance is
                   +\mathrm{Var}(\Rmean[X\mid Y]).
 \]
 Class heterogeneity contributes additional spread even if each conditional law has low variability.
+\end{frame}
+\begin{frame}{Why conditioning preserves variation}
+Consider two classes with conditional means 2 and 12 s and probabilities .8 and .2. Even if both classes had deterministic service times, their aggregate service would vary:
+\[
+ \mathrm{Var}(\Rmean[X\mid Y])=.8(2-4)^2+.2(12-4)^2=16.
+\]
+For exponential service within each class, the weighted conditional variance is $.8(4)+.2(144)=32$.
+Total variance is $32+16=48$.
 \end{frame}
 \begin{frame}{Hyperexponential mixture}
 Select class $i$ with probability $a_i$, then draw an exponential service time at rate $\lambda_i$.
@@ -85,6 +104,32 @@ Select class $i$ with probability $a_i$, then draw an exponential service time a
 \]
 A 5\% class of long jobs contributes 10.5 of the 20 time units in the mean.
 \end{frame}
+\begin{frame}{A mixture can cross a single exponential}
+For the Homework 2 mixture with means 2 and 12 and weights .8 and .2, the overall mean is 4.
+\[
+ P(X>x)=.8e^{-x/2}+.2e^{-x/12}.
+\]
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.69\linewidth,height=3.9cm,ymode=log,xlabel={$x$ (s)},ylabel={Survival},xmin=0,xmax=30,ymin=.0005,ymax=1,legend pos=south west]
+\addplot[HuskerRed,thick,domain=0:30,samples=100]{.8*exp(-x/2)+.2*exp(-x/12)};\addlegendentry{Mixture}
+\addplot[Ink,dashed,domain=0:30,samples=100]{exp(-x/4)};\addlegendentry{Exponential}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\small The mixture can have a smaller intermediate tail and a much larger far-right tail.
+\end{frame}
+\begin{frame}{Condition on survival in a mixture}
+For the two classes above, at $x=5$ s,
+\[
+ P(X>5)=.8e^{-5/2}+.2e^{-5/12}=.197516.
+\]
+Then
+\[
+ P(\mathrm{long}\mid X>5)=\frac{.2e^{-5/12}}{.197516}=.66753.
+\]
+The original probability of a long job was .2. Observing prolonged service makes it more likely to come from the slower class. The aggregate mixture is generally not memoryless.
+\end{frame}
 \begin{frame}{How to sample a mixture}
 Draw two independent uniforms $U_1,U_2$ on $[0,1)$.
 \[
@@ -106,6 +151,26 @@ For a general arrival process, arrival epochs need not see the same queue length
 What information about the current service and remaining work is required to evaluate each conditional response time?
 \end{exampleblock}
 \end{frame}
+\begin{frame}{The residual service-time model}
+For an exponential class with rate $\lambda_i$, mean remaining service after elapsed time is $1/\lambda_i$.
+For a mixture conditioned on survival to time $t$,
+\[
+ \Rmean[X-t\mid X>t]=\sum_i
+ \frac{a_i e^{-\lambda_i t}}{\sum_j a_j e^{-\lambda_j t}}
+ \frac{1}{\lambda_i}.
+\]
+For the 2 s / 12 s mixture at $t=5$, posterior probability of the long class is .66753. Mean remaining service is about 8.675 s.
+\end{frame}
+\begin{frame}{Capture correlations through conditional sampling}
+Suppose jobs request 4 cores with probability .75 and 64 cores with probability .25. Their respective mean runtimes are 10 and 40 s.
+\[
+ \Rmean[C]=19,\quad\Rmean[T]=17.5,
+\]
+\[
+ \Rmean[CT]=.75(4)(10)+.25(64)(40)=670.
+\]
+If sampled independently from the marginals, the estimated core-seconds would be $19(17.5)=332.5$. The difference illustrates the importance of preserving class dependence.
+\end{frame}
 \begin{frame}{Characterizing a job or media workload}
 \small
 \begin{tabular}{p{.26\linewidth}p{.58\linewidth}}
@@ -117,6 +182,28 @@ Peer-to-peer & Active/passive sessions, durations, conditional query counts, que
 \end{tabular}\par
 \vspace{3mm}
 Unconditional marginals may reproduce separate histograms yet lose important dependencies.
+\end{frame}
+\begin{frame}{Stationarity in time-dependent workloads}
+A daily trace can have changing arrival intensity by hour. Pooling quiet and busy intervals into one distribution produces a mixture with different behavior from either regime.
+\begin{itemize}
+\item Partition the trace by relevant time or operating regime.
+\item Examine arrival counts and service distributions within each segment.
+\item Document whether the model targets a peak period or the entire day.
+\end{itemize}
+\begin{exampleblock}{Experiment}
+If arrivals average 2/s during one hour and 10/s during another, an overall mean of 6/s does not characterize the instantaneous load in either interval.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Synthetic workload: sampling pipeline}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=5mm,every node/.style={draw,rounded corners,font=\small,align=center,minimum height=10mm}]
+\node(a){Choose\\regime};\node[right=of a](b){Draw\\interarrival};\node[right=of b](c){Select\\job class};\node[right=of c](d){Draw conditional\\job attributes};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);
+\end{tikzpicture}
+\end{center}
+Generate a trace with consistent units and retained associations. Validate marginal CDFs and correlations before comparing queueing predictions.
+Use independent random streams or record seed and draw order for repeatability.
+\pyref{examples.lecture12_workload}
 \end{frame}
 \begin{frame}{Construct a workload characterization}
 \begin{itemize}
