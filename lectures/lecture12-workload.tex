@@ -151,6 +151,23 @@ For a general arrival process, arrival epochs need not see the same queue length
 What information about the current service and remaining work is required to evaluate each conditional response time?
 \end{exampleblock}
 \end{frame}
+\begin{frame}{Conditional-response exercise: worked answer}
+In an M/M/1 with mean service $S$, an arrival that sees $n$ customers present must wait for their remaining work plus its own service.
+Memorylessness and independent service times give
+\[
+ \Rmean[R\mid N_a=n]=(n+1)S.
+\]
+For $S=2$ s and $n=3$, conditional mean response is 8 s.
+For general service times, the remaining duration of the in-service job depends on its age and distribution. Waiting jobs may also have class-specific service requirements.
+\end{frame}
+\begin{frame}{Conditional-response exercise: aggregate over arrivals}
+Take the same M/M/1 with $S=2$ s, $\lambda=.25$/s, $\rho=.5$. Poisson arrivals observe geometric occupancy probabilities $P(N_a=n)=(1-\rho)\rho^n$.
+\[
+ \Rmean[R]=\sum_{n=0}^{\infty}(n+1)S(1-\rho)\rho^n
+           =\frac{S}{1-\rho}=4\text{ s}.
+\]
+This agrees with the M/M/1 formula. Conditioning is especially useful when $\Rmean[R\mid N_a=n]$ varies by class or observed service state.
+\end{frame}
 \begin{frame}{The residual service-time model}
 For an exponential class with rate $\lambda_i$, mean remaining service after elapsed time is $1/\lambda_i$.
 For a mixture conditioned on survival to time $t$,
@@ -215,6 +232,29 @@ Use independent random streams or record seed and draw order for repeatability.
 \begin{exampleblock}{Python example}
 Generate synthetic memory demands conditioned on 4, 16, or 64 processors. Compare their conditional means to the aggregate.
 \end{exampleblock}
+\pyref{examples.lecture12_workload}
+\end{frame}
+\begin{frame}{Python memory workload: worked result}
+The seeded workload uses processor count $C\in\{4,16,64\}$ and memory $M=C(1+U)$, with $U$ uniform on $[0,1)$. This implies $\Rmean[M\mid C=c]=1.5c$.
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Cores&Observations&Theoretical mean& Sample mean\\\midrule
+4&334&6&5.9699\\
+16&357&24&24.1203\\
+64&309&96&96.3088\\\bottomrule
+\end{tabular}
+\end{center}
+The 1000 samples are generated using seed 547. The overall sample mean is 40.3643 memory units. Conditional values preserve the dependence of memory on requested cores.
+\end{frame}
+\begin{frame}{Finish the workload exercise: verify the aggregate}
+The law of total expectation also holds for the empirical distribution:
+\[
+ \bar M=\frac{334}{1000}(5.969867)
+ +\frac{357}{1000}(24.120283)
+ +\frac{309}{1000}(96.308821)
+ =40.364303.
+\]
+If classes had been exactly equally frequent, theoretical mean would be $(6+24+96)/3=42$. The sample's class mix explains part of the difference.
 \pyref{examples.lecture12_workload}
 \end{frame}
 \end{document}

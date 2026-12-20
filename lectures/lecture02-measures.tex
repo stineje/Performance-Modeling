@@ -202,6 +202,30 @@ The mean number at a node is the sum of the class-specific queue lengths. Aggreg
 Which measurements are needed to model a bottleneck Internet link? How would you distinguish an open workload from a closed workload?
 \end{exampleblock}
 \end{frame}
+\begin{frame}{Internet-link exercise: what to measure}
+A packet trace should contain an arrival timestamp, transmitted length, and departure or drop event for each packet. The link bit rate determines serialization demand.
+\[
+ S_i=\frac{8L_i}{C},\qquad \widehat\lambda=\frac{A}{T}.
+\]
+Use the same observation interval for arrivals, departures and busy time.
+\begin{block}{Open or closed?}
+If external packets are generated independently of the link's queue, the open model is appropriate. If a fixed set of sources waits for each response before generating further requests, model the response/think-time feedback explicitly.
+\end{block}
+\end{frame}
+\begin{frame}{Internet-link exercise: numerical solution}
+Assume external traffic of 500 packets/s, mean length 1000 bytes, and a 10 Mbit/s link.
+\[
+ S=1000(8)/10^7=0.0008\text{ s},\quad
+ U=500(.0008)=.4.
+\]
+With independent Poisson arrivals and exponential serialization times (an illustrative assumption),
+\[
+ R=\frac{.0008}{1-.4}=.001333\text{ s},\quad
+ W=.000533\text{ s},\quad Q=500R=.666667.
+\]
+For fixed or measured packet sizes, replay the actual service times when validating this approximation.
+\pyref{examples.lecture02_measures}
+\end{frame}
 \begin{frame}{Resource upgrade: a quantitative comparison}
 An open M/M/1 server receives $.2$ jobs/s. Initially $S=3$ s; after an upgrade $S=1.5$ s.
 \[
@@ -218,6 +242,43 @@ Mean jobs in queue & 1.5 & .429\\
 \end{tabular}\par
 \vspace{2mm}
 In a closed system, reduced response time permits additional requests from the same clients.
+\end{frame}
+\begin{frame}{Open disk upgrade: show the calculation}
+Start with $\lambda=.2$/s, $S_0=3$ s, $S_1=1.5$ s. Both configurations have stable offered loads.
+\[
+ U_0=.2(3)=.6,\quad U_1=.2(1.5)=.3,
+\]
+\[
+ R_0=\frac3{1-.6}=7.5\text{ s},\quad
+ R_1=\frac{1.5}{1-.3}=2.14286\text{ s}.
+\]
+\[
+ W_0=4.5,\quad W_1=.64286,\qquad Q_i=\lambda R_i.
+\]
+An open workload continues to complete .2 jobs/s in either configuration. Its mean response decreases by 71.43\%.
+\end{frame}
+\begin{frame}{Closed file server upgrade: define the model}
+Use eight active clients, mean think time $Z=10$ s, and one exponential-service disk. The same service-time upgrade is considered.
+\[
+ Q(0)=0,\quad R(n)=S[1+Q(n-1)],\quad
+ X(n)=\frac{n}{Z+R(n)},\quad Q(n)=X(n)R(n).
+\]
+With $S=3$ at $n=1$, $R=3$, $X=1/13=.076923$, and $Q=.230769$. At $n=2$, $R=3(1+.230769)=3.692307$.
+Repeat to population eight for each service time.
+\end{frame}
+\begin{frame}{Closed file server upgrade: numerical answer}
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Measure & $S=3$ s & $S=1.5$ s\\\midrule
+Throughput (jobs/s)&.328805&.560233\\
+Response (s)&14.330535&4.279783\\
+Mean occupancy&4.711951&2.397674\\
+Utilization&.986415&.840349\\\bottomrule
+\end{tabular}
+\end{center}
+Check $N=X(Z+R)=8$ for both configurations. Faster service allows the same user population to issue more requests.
+Throughput increases by about 70.4\%, whereas the open throughput is fixed by arrivals.
+\pyref{examples.lecture02_measures}
 \end{frame}
 \begin{frame}{A multiclass counter example}
 During 100 s, class A completes 200 jobs and consumes 20 CPU seconds. Class B completes 50 jobs and consumes 35 CPU seconds.
@@ -246,7 +307,19 @@ A persistent increase in the number queued can indicate overload. Completion rat
 \item Compare completion rate and arrival rate, and account for unfinished jobs.
 \end{itemize}
 \begin{alertblock}{Exercise}
-Model an open disk and a closed file server before and after reducing service time from 3 s to 1.5 s. Explain the different throughput responses.
+Reproduce the preceding open/closed disk calculations using $S=3$ and $1.5$ s, $\lambda=.2$/s for open, and $N=8$, $Z=10$ s for closed. Explain the throughput difference and compare with the printed reference table.
 \end{alertblock}
+\end{frame}
+\begin{frame}{Trace replay exercise: reproducible Python}
+The trace algorithm uses departure time as the state carried between jobs:
+\[
+ b_i=\max(a_i,d_{i-1}),\quad d_i=b_i+s_i.
+\]
+The Python module prints a complete arrival/start/departure table for $(a_i,s_i)=(0,2),(1,2),(5,1)$ and verifies:
+\[
+ X=.5,\qquad W=1/3,\qquad R=2,\qquad Q=1,\qquad U=5/6.
+\]
+It also prints both disk upgrade scenarios, class-specific demand and the Internet-link calculation.
+\pyref{examples.lecture02_measures}
 \end{frame}
 \end{document}

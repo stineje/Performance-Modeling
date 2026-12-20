@@ -77,6 +77,15 @@ Solving yields $v_C=5,v_D=4$. Each row of $P$ describes routing from the corresp
 \]
 Hence $V_C=4,V_A=2,V_B=1$. A similar structure appears in Homework 1.
 \end{frame}
+\begin{frame}{Branching example: compute node throughputs}
+With visit counts $(4,2,1)$ and system throughput 4 jobs/s,
+\[
+ X_C=16,\quad X_A=8,\quad X_B=4\quad\text{visits/s}.
+\]
+If per-visit service times are $.04,.08,.12$ s, demands become $.16,.16,.12$ s/job. The two busiest centers each have utilization .64, and the third has .48.
+Capacity is bounded by $1/.16=6.25$ jobs/s.
+\pyref{examples.lecture03_laws}
+\end{frame}
 \begin{frame}{A split-flow example}
 \begin{columns}
 \column{.52\textwidth}
@@ -210,6 +219,17 @@ These are mean jobs, not mean processors allocated. A job can request more than 
 Which trace fields would be necessary to estimate the mean number of allocated processors?
 \end{block}
 \end{frame}
+\begin{frame}{Processor allocation exercise: worked solution}
+A scheduler log should include each job's allocated core count $c_i$, actual running intervals and any allocation changes. At time $t$ total allocated cores is $C(t)$.
+\[
+ \bar C=\frac1T\int_0^T C(t)dt
+       =\frac1T\sum_i c_iT_i
+\]
+for jobs with constant allocation and running time $T_i$ inside the observation window.
+\begin{exampleblock}{Illustrative trace}
+Jobs request $(4,8,16)$ cores and run for $(2,1,3)$ seconds in a 10-second window. Core-time is $8+8+48=64$ core-seconds, so mean allocation is 6.4 cores.
+\end{exampleblock}
+\end{frame}
 \begin{frame}{A stronger constraint on cache hit fraction}
 Let $h$ be hit fraction, $\lambda=15$/min, and mean duration 820 s. Each concurrent hit streams at $b=.5$ MB/s.
 \[
@@ -219,6 +239,18 @@ Available bandwidth 8 MB/s implies $h\le8/102.5=.07805$ under this disk-streamin
 \begin{exampleblock}{Interpretation}
 A predicted hit fraction .33 would require 33.825 MB/s, exceeding the stated device capability.
 \end{exampleblock}
+\end{frame}
+\begin{frame}{Cache capacity exercise: solve the inverse problem}
+What capacity is needed for a proposed hit fraction of 0.10?
+\[
+ \lambda_{hits}=.25(.10)=.025\text{/s},\quad
+ N_{hits}=.025(820)=20.5.
+\]
+Every concurrent disk hit needs .5 MB/s, so bandwidth required is
+\[
+ B_{disk}=20.5(.5)=10.25\text{ MB/s}.
+\]
+The original 8 MB/s capacity falls short by 2.25 MB/s under these assumptions.
 \end{frame}
 \begin{frame}{Vegas: backlog is a difference in expected rates}
 Expected sending rate at an empty path: $W/R_0$. Actual rate: $W/R$.

@@ -22,4 +22,23 @@ def run():
     # No original IPC trace or validation graph data is supplied.
     print("Architecture example: see docs/SOURCE_MAP.md for missing benchmark inputs.")
 
+    print("\nWorked calculations from expanded Lecture 1:")
+    print("CPU execution time (s):", 100e6/(2*1e9))
+    for population in (8,16):
+        result=closed_mva(population,[100],think=1460)
+        print("Semaphore",population,"wait (us)",result.response-100,
+              "effective processors",result.throughput*1560)
+    print("Semaphore bound (effective processors):",1560/100)
+    for penalty in (50,20):
+        cpi=.5+.02*penalty
+        print("Memory miss penalty",penalty,"CPI",cpi,"IPC",1/cpi)
+    print("Memory bandwidth (GB/s)",8*1e9*.02*64/1e9,
+          "instruction capacity (GIPS)",8e9/(.02*64)/1e9)
+    print("Little's law validation: predicted occupancy",10*.8,
+          "observed",5,"relative discrepancy",abs(10*.8-5)/5)
+    from vernon.network import reno_rate
+    print("Validation RTT sensitivity",reno_rate(.01,.08,.4,2,64),reno_rate(.01,.04,.4,2,64))
+    print("Response relative error",abs(.22-.20)/.20,
+          "rate relative error",abs(180/10-200/10)/(200/10))
+
 if __name__ == "__main__": run()

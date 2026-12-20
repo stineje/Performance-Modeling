@@ -246,6 +246,15 @@ Use one measured workload to estimate parameters. Hold those parameters fixed wh
 A model predicts 0.22 s when measured response is 0.20 s. Relative error is 10\%. What additional observations would establish whether a model update is justified?
 \end{exampleblock}
 \end{frame}
+\begin{frame}{Calibration exercise: worked answer}
+The reported difference is $.22-.20=.02$ s, or 10\% relative to measured response.
+\begin{enumerate}
+\item Verify identical job class, system boundary and measurement interval.
+\item Repeat the measurements and estimate their variability. For example, a 95\% interval of $.195$--$.205$ s would suggest a meaningful discrepancy if the model prediction is reasonably precise.
+\item Compare intermediate measures such as utilization, visit counts and waiting times. A mismatch helps locate the incorrect model input or assumption.
+\end{enumerate}
+The model should also be checked on an independent configuration after any calibration.
+\end{frame}
 \begin{frame}{Validation exercise}
 A simulator predicts 180 completions in 10 s; measurement gives 200.
 \[
@@ -269,5 +278,25 @@ A simulator predicts 180 completions in 10 s; measurement gives 200.
 If the simulator and analytic result disagree, which model assumptions or measurement methods would you investigate?
 \end{exampleblock}
 \pyref{examples.lecture01_intro}
+\end{frame}
+\begin{frame}{Transport validation: a worked diagnostic}
+Suppose two runs use the same nominal packet loss .01, but measured RTT is .08 s and modeled RTT is .04 s. With timeout .4 s, $b=2$, and window cap 64, the Reno approximation predicts
+\[
+ B(.08)=97.27,\qquad B(.04)=176.64\ \text{packets/s}.
+\]
+The discrepancy can be explained by an inconsistent delay input before changing the loss model.
+A further check would measure timeout duration, delivered packet count, and retransmissions at the same observation boundary.
+\end{frame}
+\begin{frame}{Complete Python example and expected output}
+Run from the course repository root:
+\par\medskip\texttt{python3 -m examples.lecture01\_intro}
+\vspace{2mm}
+\begin{tabular}{lr}\toprule
+Illustrative calculation&Result\\\midrule
+CPU time, 100 million instructions&.050 s\\
+Effective processors at 16&13.534\\
+Memory bandwidth&10.24 GB/s\\
+IPC with reduced miss penalty&1.111\\\bottomrule
+\end{tabular}
 \end{frame}
 \end{document}

@@ -183,6 +183,36 @@ Disk upgrade&.120&.075&8.333\\\bottomrule
 The disk upgrade moves the bottleneck to the CPU. Homework 1 asks for latency and closed-network throughput as well as this bound. The best choice can depend on workload and design objective.
 \pyref{examples.lecture04_little}
 \end{frame}
+\begin{frame}{Capacity comparison: add open response time}
+For Poisson input 4 jobs/s and one visit per exponential service center,
+\[
+ R=\sum_k\frac{D_k}{1-4D_k}.
+\]
+Baseline residence is $.12/(1-.48)+.15/(1-.60)=.60577$ s.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Design&Open response (s)&Capacity (jobs/s)\\\midrule
+Baseline&.60577&6.6667\\
+CPU upgrade&.45395&6.6667\\
+Disk upgrade&.33791&8.3333\\\bottomrule
+\end{tabular}
+\end{center}
+The disk upgrade is preferable for both open response and capacity in this example.
+\end{frame}
+\begin{frame}{Capacity comparison: closed response and throughput}
+For 16 clients with think time .8 s, the closed MVA result is
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Design&Throughput (jobs/s)&Response (s)\\\midrule
+Baseline&6.51108&1.65735\\
+CPU upgrade&6.66251&1.60150\\
+Disk upgrade&8.24332&1.14096\\\bottomrule
+\end{tabular}
+\end{center}
+Check baseline conservation: $6.51108(.8+1.65735)\approx16$.
+Disk improvement is again preferable at equal cost. More customers now queue at the CPU as the bottleneck moves.
+\pyref{examples.lecture04_little}
+\end{frame}
 \begin{frame}{Multiple customer classes}
 For class $c$, $N_c=X_cR_c$. Aggregate by arrival or completion throughput:
 \[

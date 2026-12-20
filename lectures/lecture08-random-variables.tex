@@ -237,4 +237,15 @@ Sample a server at a randomly chosen instant. Let $X$ equal 1 if busy and 0 othe
 \end{exampleblock}
 \pyref{examples.lecture08_random_variables}
 \end{frame}
+\begin{frame}{Practice: check a discrete distribution}
+For processor counts $(1,2,4,8)$ with probabilities $(.2,.3,.4,.1)$, compute mean, variance, CV, and $P(2\le X\le 4)$.
+\[
+ \mu=3.2,\quad \Rmean[X^2]=14.2.
+\]
+\[
+ \sigma^2=14.2-3.2^2=3.96,\quad C=\sqrt{3.96}/3.2=.621867.
+\]
+The interval includes both endpoints: $P(2\le X\le4)=.3+.4=.7$.
+\pyref{examples.lecture08_random_variables}
+\end{frame}
 \end{document}

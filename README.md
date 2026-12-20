@@ -77,7 +77,7 @@ All example data that is generated locally is identified as illustrative or synt
 
 ## Beamer lecture notes
 
-Ten lecture decks based on the course handouts are in [lectures/](lectures/README.md). Run `make -C lectures` to compile them, or open the included PDFs in `lectures/pdf/`.
+Ten lecture decks totaling 233 slides, based on the course handouts, are in [lectures/](lectures/README.md). Run `make -C lectures` to compile them, or open the included PDFs in `lectures/pdf/`. All ten decks include expanded worked solutions with corresponding runnable Python examples. The lecture README maps the calculations to their Python modules.
 
 ## Homework assignments
 

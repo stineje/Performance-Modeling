@@ -232,4 +232,34 @@ Compute MVA at $N=1,2,4,8,16$ and compare its predicted response and throughput 
 \end{exampleblock}
 \pyref{examples.lecture06_mva}
 \end{frame}
+\begin{frame}{MVA exercise: compute both throughput bounds}
+With $D=3+4=7$ s, $Z=10$ s, and $D_{max}=4$ s, capacity is at most .25 jobs/s and
+\[
+ X_{max}(N)=\min(.25,N/17),\quad
+ R_{min}(N)=\max(7,4N-10).
+\]
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+$N$&MVA $X$&Upper $X$&MVA $R$&Lower $R$\\\midrule
+1&.05882&.05882&7.000&7\\
+2&.10828&.11765&8.471&7\\
+4&.17800&.23529&12.472&7\\
+8&.23273&.25000&24.375&22\\
+16&.24853&.25000&54.378&54\\\bottomrule
+\end{tabular}
+\end{center}
+Every MVA prediction satisfies the bounds. Near saturation the bounds become close.
+\end{frame}
+\begin{frame}{Check the MVA recurrence independently}
+At population eight from the same example, $X=.2327264$ jobs/s and $R=24.3751269$ s.
+\[
+ Q_1=1.8160095,\quad Q_2=3.8567263,
+ \quad Q_{think}=10X=2.327264.
+\]
+\[
+ Q_1+Q_2+Q_{think}=8.
+\]
+Node utilizations are $U_1=3X=.698179$, $U_2=4X=.930906$. Interpret a larger queue at node 2 as a consequence of its higher demand.
+\pyref{examples.lecture06_mva}
+\end{frame}
 \end{document}

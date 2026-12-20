@@ -136,6 +136,29 @@ Both service-time models have the same demand. Their queueing delays can differ 
 Why do mean service time and utilization alone fail to determine general FCFS queue response?
 \end{alertblock}
 \end{frame}
+\begin{frame}{Why variability changes FCFS delay: solution}
+For Poisson arrivals to a stable FCFS single server with independent service times and finite second moment, the mean residual work in the job currently in service is $\lambda\Rmean[S^2]/2$, including idle instants.
+An arriving job also encounters the mean waiting population $q=\lambda W$, whose mean service demand is $q\bar S$.
+\[
+ W=\lambda\Rmean[S^2]/2+\lambda W\bar S
+ \quad\Rightarrow\quad
+ W=\frac{\lambda\Rmean[S^2]}{2(1-\lambda\bar S)}.
+\]
+The mean residual-work term follows by integrating a service's remaining work over its duration: $\int_0^s(s-t)dt=s^2/2$.
+\end{frame}
+\begin{frame}{Variability example: identical mean and utilization}
+With $\lambda=5$/s and $\bar S=.1$ s, all cases have utilization .5. Since $\Rmean[S^2]=\bar S^2(1+C_S^2)$,
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Service-time CV&Second moment (s$^2$)&$W$ (s)&$R$ (s)\\\midrule
+0&.01&.05&.15\\
+1&.02&.10&.20\\
+2&.05&.25&.35\\\bottomrule
+\end{tabular}
+\end{center}
+Greater variability increases the expected remaining service, so two queues with the same utilization and mean service need not have the same mean response.
+\pyref{examples.lecture09_measures}
+\end{frame}
 \begin{frame}{Laplace transform}
 \[
  X^*(s)=\Rmean[e^{-sX}]=\int_0^\infty e^{-sx}f_X(x)\,dx
@@ -218,6 +241,19 @@ The Python assignment uses this population-variance convention. A sample varianc
 \begin{alertblock}{Exercise}
 Draw 10 and 100,000 independent exponential samples and compare the resulting mean, variance, and coefficient of variation.
 \end{alertblock}
+\pyref{examples.lecture09_measures}
+\end{frame}
+\begin{frame}{Sampling exercise: complete solution}
+For rate .2/s, theory predicts mean 5 s, variance 25 s$^2$, and CV 1.
+Use $X=-\ln(1-U)/.2$ with seed 4233 and population variance.
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$n$&Mean&Variance&CV\\\midrule
+10&9.904330&78.807233&.896309\\
+100000&5.005343&24.920318&.997339\\\bottomrule
+\end{tabular}
+\end{center}
+The large-sample mean differs from the target by .00534 s, about 0.107\%. The 10-sample estimate is highly variable. Reproduce these results using the updated Lecture 9 Python module.
 \pyref{examples.lecture09_measures}
 \end{frame}
 \end{document}

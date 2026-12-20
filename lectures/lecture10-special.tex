@@ -214,6 +214,50 @@ Run the fitting tutorial on the synthetic interarrival data. Compare the exponen
 \end{block}
 \par\vfill\scriptsize\texttt{python3 -m examples.fit\_cdfs data/samples.txt --mode tutorial}
 \end{frame}
+\begin{frame}{Fitting lab: the training quantities}
+Run the tutorial on all 500 synthetic interarrival observations (units ms).
+\[
+ m=19.97675\text{ ms},\quad v=5650.04775\text{ ms}^2
+\]
+using sample variance, which the tutorial mode uses.
+\[
+ \lambda=1/m=.0500582/\text{ms},\qquad
+ \sigma=\sqrt{\ln(1+v/m^2)}=1.648796,
+\]
+\[
+ \mu=\ln m-\sigma^2/2=1.635304.
+\]
+The library also fits the remaining candidate distributions from the same sample.
+\end{frame}
+\begin{frame}{Fitting lab: candidate parameters}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Distribution&Parameter&Estimate\\\midrule
+Exponential&Rate (per ms)&.0500582\\
+Gamma&Shape, scale (ms)&.562266, 35.52903\\
+Weibull&Shape, scale (ms)&.674027, 12.77325\\
+Lognormal&log-location, log-shape&1.635304, 1.648796\\
+Pareto&Minimum (ms), shape&1.442401, .658792\\\bottomrule
+\end{tabular}
+\end{center}
+Gamma and Weibull use maximum likelihood, lognormal uses moment matching, and Pareto estimates come from positive log-survival points.
+The Pareto shape is below one, so interpreting it as an exact whole-body Pareto would imply infinite mean. Here it is only a candidate tail approximation.
+\end{frame}
+\begin{frame}{Fitting lab: compare actual survival estimates}
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Model&$P(X>20)$&$P(X>100)$\\\midrule
+Empirical&.15200&.02000\\
+Exponential&.36745&.00670\\
+Gamma&.32643&.02144\\
+Weibull&.25850&.01826\\
+Lognormal&.20466&.03583\\
+Pareto&.17689&.06127\\\bottomrule
+\end{tabular}
+\end{center}
+At 20 ms, Pareto is nearest among these candidates. At 100 ms, gamma is closest. A single threshold does not determine optimal fit. Homework 2 makes a separate train/test split for a stronger comparison.
+\pyref{examples.lecture10_special}
+\end{frame}
 \begin{frame}{Derive the geometric expectation intuitively}
 Let $G$ be the number of independent attempts until the first success, probability $p$. One attempt is always made. With probability $1-p$, the remaining number of attempts has the same distribution.
 \[
