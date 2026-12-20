@@ -1,0 +1,157 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{2. Contention Models and Measures}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Recognize open, closed and delay-center models.
+\item Identify arrival rate, response time, throughput and utilization.
+\item Obtain node demand and visit counts from measurements.
+\item Use a simple FCFS trace to compute waiting times and queue occupancy.
+\end{itemize}
+\end{frame}
+\begin{frame}{A single-server queue}
+\begin{center}\queuepicture\end{center}
+\begin{tabular}{ll}\toprule
+$\lambda$ & arrival rate (jobs/s)\\
+$X$ & completion rate (jobs/s)\\
+$S$ & mean service time (s)\\
+$W$ & mean waiting time (s)\\
+$R=W+S$ & mean residence time (s)\\
+$Q$ & mean jobs waiting or in service\\
+$U$ & fraction of time busy\\ \bottomrule
+\end{tabular}
+\end{frame}
+\begin{frame}{Where does response time come from?}
+For job $i$ arriving at $a_i$ with service time $s_i$, let $d_{i-1}$ be the previous completion.
+\[
+ b_i=\max(a_i,d_{i-1}),\quad d_i=b_i+s_i
+\]
+\[
+ W_i=b_i-a_i,\qquad R_i=d_i-a_i=W_i+s_i.
+\]
+\begin{tabular}{rrrrrr}
+\toprule
+Job & Arrival & Service & Start & Finish & Wait\\
+\midrule
+1&0&2&0&2&0\\
+2&1&2&2&4&1\\
+3&5&1&5&6&0\\
+\bottomrule
+\end{tabular}
+\end{frame}
+\begin{frame}{Workload trace: calculate measures}
+Using the previous trace with measurement interval $T=6$ s:
+\[
+ X=3/6=.5,\quad U=(2+2+1)/6=5/6.
+\]
+\[
+ W=(0+1+0)/3=1/3 \text{ s},\quad R=(2+3+1)/3=2\text{ s}.
+\]
+The accumulated number-in-system area is $2+3+1=6$ job-seconds, giving $Q=1$.
+\begin{block}{Consistency}
+$Q=XR=.5(2)=1$. The complete drained interval gives equality.
+\end{block}
+\end{frame}
+\begin{frame}{Open and closed workloads}
+\begin{columns}[T]
+\column{.48\textwidth}
+\begin{block}{Open}
+Arrivals originate outside the modeled system. Under stable conditions $X=\lambda$. Increasing capacity reduces delay.
+\end{block}
+\queuepicture
+\column{.48\textwidth}
+\begin{block}{Closed}
+A fixed population $N$ alternates between service and think time $Z$. Reducing service time can increase throughput.
+\end{block}
+\begin{tikzpicture}[>=Stealth]
+\node[draw](z){Think $Z$};\node[draw,right=9mm of z](q){Queue};
+\draw[->](z)--(q);\draw[->](q.south)--++(0,-.4)-|(z.south);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Open, closed and delay center: examples}
+\begin{tabular}{p{.25\linewidth}p{.29\linewidth}p{.32\linewidth}}
+\toprule
+System & Workload input & Resource model\\
+\midrule
+Internet link & Packet arrivals and sizes & Single server, transmission delay\\
+Shared file server & Active workstations and think times & Closed network with CPU and disks\\
+Machine repair & Fixed number of machines & Repair queue plus operating delay\\
+Batch jobs & Fixed admitted population & Closed model with negligible think time\\
+\bottomrule
+\end{tabular}\par
+\vspace{2mm}
+The system boundary determines which arrivals and completions enter the model.
+\end{frame}
+\begin{frame}{Multicenter models}
+\begin{itemize}
+\item CPU and I/O devices are service centers.
+\item Infinite-server delay centers model unconstrained think time or communication.
+\item $V_k$ is the mean visits per transaction, $S_k$ is mean time per visit.
+\end{itemize}
+\[
+ D_k=V_kS_k
+\]
+\begin{exampleblock}{CPU demand}
+With 100 visits at 10 ms each, total CPU demand is $100(0.010)=1$ second per job.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Measuring demand from counters}
+For interval $T$ with system completions $C$, node completions $C_k$, and busy time $B_k$,
+\[
+ X=\frac CT,\qquad V_k\approx\frac{C_k}C,\qquad S_k\approx\frac{B_k}{C_k},\qquad U_k=\frac{B_k}T.
+\]
+\begin{exampleblock}{Synthetic counters}
+$T=200$ s, $C=100$, $C_k=10{,}000$, $B_k=100$ s.
+\[
+ X=0.5,\quad V_k=100,\quad S_k=0.01,\quad U_k=0.5.
+\]
+\end{exampleblock}
+\pyref{examples.lecture02_measures}
+\end{frame}
+
+\begin{frame}{Workload classes and measurements}
+A class $c$ groups customers with comparable behavior, such as interactive and batch jobs.
+\[
+ D_{c,k}=V_{c,k}S_{c,k},\qquad U_k=\sum_c X_cD_{c,k}.
+\]
+The mean number at a node is the sum of the class-specific queue lengths. Aggregate throughputs and utilizations across classes when reporting total demand.
+\begin{exampleblock}{Exercise}
+Which measurements are needed to model a bottleneck Internet link? How would you distinguish an open workload from a closed workload?
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Resource upgrade: a quantitative comparison}
+An open M/M/1 server receives $.2$ jobs/s. Initially $S=3$ s; after an upgrade $S=1.5$ s.
+\[
+ U_{old}=.6,\quad R_{old}=7.5\text{ s};
+\qquad U_{new}=.3,\quad R_{new}=2.143\text{ s}.
+\]
+\begin{tabular}{lrr}
+\toprule
+Measure & Before & After\\
+\midrule
+Throughput (jobs/s) & .2 & .2\\
+Mean jobs in queue & 1.5 & .429\\
+\bottomrule
+\end{tabular}\par
+\vspace{2mm}
+In a closed system, reduced response time permits additional requests from the same clients.
+\end{frame}
+\begin{frame}{Trace replay and workload selection}
+\begin{itemize}
+\item Select a reasonably stationary observation period.
+\item Capture arrival times, service requirements, and class information.
+\item For closed systems capture think times and active population.
+\item Compare completion rate and arrival rate, and account for unfinished jobs.
+\end{itemize}
+\begin{alertblock}{Exercise}
+Model an open disk and a closed file server before and after reducing service time from 3 s to 1.5 s. Explain the different throughput responses.
+\end{alertblock}
+\end{frame}
+\end{document}

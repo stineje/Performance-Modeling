@@ -1,0 +1,133 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{12. Conditional Expectation and Workload Characterization}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Apply conditional expectation to systems with multiple job classes.
+\item Construct and sample exponential mixtures.
+\item Calculate variability using mixture moments.
+\item Retain correlations and distinguish stationary regimes in synthetic workloads.
+\end{itemize}
+\end{frame}
+\begin{frame}{Conditional expectation}
+If class $i$ occurs with probability $a_i$,
+\[
+ \Rmean[X]=\sum_i a_i\Rmean[X\mid Y=i].
+\]
+For a job with exponential service rate $\lambda_i$ in class $i$,
+\[
+ \Rmean[X\mid i]=1/\lambda_i,\quad \Rmean[X^2\mid i]=2/\lambda_i^2.
+\]
+Condition on relevant workload or system state.
+\end{frame}
+\begin{frame}{Total expectation and variance}
+For discrete classes $Y$ with probabilities $a_i$,
+\[
+ \Rmean[X]=\sum_i a_i\mu_i,\qquad
+ \Rmean[X^2]=\sum_i a_i(\sigma_i^2+\mu_i^2).
+\]
+Equivalently, total variance is
+\[
+ \mathrm{Var}(X)=\Rmean[\mathrm{Var}(X\mid Y)]
+                  +\mathrm{Var}(\Rmean[X\mid Y]).
+\]
+Class heterogeneity contributes additional spread even if each conditional law has low variability.
+\end{frame}
+\begin{frame}{Hyperexponential mixture}
+Select class $i$ with probability $a_i$, then draw an exponential service time at rate $\lambda_i$.
+\[
+ F(x)=\sum_i a_i(1-e^{-\lambda_i x}),\quad
+ \sum_i a_i=1.
+\]
+\[
+ \Rmean[X]=\sum_i\frac{a_i}{\lambda_i},\qquad
+ \Rmean[X^2]=\sum_i\frac{2a_i}{\lambda_i^2}.
+\]
+\end{frame}
+\begin{frame}{Hyperexponential numerical example}
+\begin{columns}
+\column{.50\textwidth}
+95\% of jobs have mean service 10; 5\% have mean 210.
+\[
+ \Rmean[X]=20,\quad \Rmean[X^2]=4600
+\]
+\[
+ \sigma^2=4200,\quad C\approx3.24.
+\]
+\column{.47\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.6cm,xlabel={$x$},ylabel={$F(x)$},legend pos=south east]
+\addplot[HuskerRed,thick,domain=0:180,samples=100]{1-.95*exp(-x/10)-.05*exp(-x/210)};
+\addlegendentry{Mixture}
+\addplot[Ink,dashed,domain=0:180,samples=100]{1-exp(-x/20)};
+\addlegendentry{Exp(1/20)}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Derive the hyperexponential numerical results}
+\[
+ \Rmean[X]=.95(10)+.05(210)=20
+\]
+\[
+ \Rmean[X^2]=.95(2\cdot10^2)+.05(2\cdot210^2)=4600
+\]
+\[
+ \mathrm{Var}(X)=4600-20^2=4200,
+ \quad C=\sqrt{4200}/20=3.24037.
+\]
+A 5\% class of long jobs contributes 10.5 of the 20 time units in the mean.
+\end{frame}
+\begin{frame}{How to sample a mixture}
+Draw two independent uniforms $U_1,U_2$ on $[0,1)$.
+\[
+ M=\begin{cases}10&U_1<.95\\210&U_1\ge.95\end{cases},
+ \qquad X=-M\ln(1-U_2).
+\]
+\begin{exampleblock}{Two synthetic draws}
+If $U_1=.2,U_2=.5$, then $X=6.93$. If $U_1=.98,U_2=.5$, then $X=145.56$.
+\end{exampleblock}
+The class selected by the first draw determines which rate is used.
+\end{frame}
+\begin{frame}{Conditional response time in a queue}
+Let $N_a$ count the number of customers present when a job arrives.
+\[
+ \Rmean[R]=\sum_{n\ge0}P(N_a=n)\Rmean[R\mid N_a=n].
+\]
+For a general arrival process, arrival epochs need not see the same queue length as random observation instants.
+\begin{exampleblock}{Modeling question}
+What information about the current service and remaining work is required to evaluate each conditional response time?
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Characterizing a job or media workload}
+\small
+\begin{tabular}{p{.26\linewidth}p{.58\linewidth}}
+\toprule
+Workload & Candidate quantities to measure\\\midrule
+HPC jobs & Arrival intervals, requested processors, memory, runtime, I/O; conditional memory and runtime given processor count\\
+Media server & Session interarrivals, selected content, file size, playback behavior, duration\\
+Peer-to-peer & Active/passive sessions, durations, conditional query counts, query intervals\\\bottomrule
+\end{tabular}\par
+\vspace{3mm}
+Unconditional marginals may reproduce separate histograms yet lose important dependencies.
+\end{frame}
+\begin{frame}{Construct a workload characterization}
+\begin{itemize}
+\item Identify what each customer requests and how it arrives.
+\item Analyze relevant stationary periods.
+\item Preserve correlations through conditional distributions.
+\item Examples: job runtime conditioned on processor count; session duration conditioned on activity.
+\end{itemize}
+\begin{exampleblock}{Python example}
+Generate synthetic memory demands conditioned on 4, 16, or 64 processors. Compare their conditional means to the aggregate.
+\end{exampleblock}
+\pyref{examples.lecture12_workload}
+\end{frame}
+\end{document}

@@ -1,0 +1,192 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{1. Computer System Modeling}
+\subtitle{Performance, insight, and design decisions}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Define the boundary, inputs, outputs and assumptions of a performance model.
+\item Distinguish analytic prediction, simulation and measurement.
+\item Relate resource utilization and contention to design decisions.
+\item Validate a model using a numerical example and a conservation check.
+\end{itemize}
+\end{frame}
+\begin{frame}{A workflow for performance engineering}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=4mm,
+ every node/.style={draw,rounded corners,align=center,font=\small,minimum height=10mm}]
+\node(a){Define\\question};\node[right=of a](b){Collect\\measurements};
+\node[right=of b](c){Build\\model};\node[right=of c](d){Validate};
+\node[right=of d](e){Evaluate\\designs};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\draw[->](d.south)--++(0,-.35)-|(b.south);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item Specify what must be predicted before selecting the level of detail.
+\item Record workload, hardware and scheduling assumptions.
+\item Investigate disagreements and re-evaluate after changes.
+\end{itemize}
+\end{frame}
+\begin{frame}{What a model should tell us}
+\begin{itemize}
+\item Which resource limits performance, and why?
+\item Which design choices deserve detailed evaluation?
+\item How sensitive are results to workload and system parameters?
+\item Do measurements agree with basic conservation laws?
+\end{itemize}
+\begin{block}{Method}
+Identify the relevant system boundary, collect inputs, model, validate against measurements, and revisit the design.
+\end{block}
+\end{frame}
+\begin{frame}{Example 1: a multiprocessor semaphore}
+\begin{columns}[T]
+\column{.55\textwidth}
+Each processor repeatedly executes noncritical work, waits for the lock, and holds the lock.
+\[
+ PP=n\frac{t+h}{t+w+h}
+\]
+\begin{itemize}
+\item $n$: processors; $t$: noncritical time.
+\item $h$: holding time; $w$: waiting time.
+\end{itemize}
+\column{.40\textwidth}
+\begin{tikzpicture}[node distance=7mm,>=Stealth]
+\node[draw,rounded corners](a){Noncritical $t$};
+\node[draw,rounded corners,below=of a](b){Wait $w$};
+\node[draw,rounded corners,below=of b](c){Hold $h$};
+\draw[->](a)--(b); \draw[->](b)--(c);
+\draw[->](c.east) -- ++(.4,0) |- (a.east);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Semaphore: interpreting discrepancies}
+\begin{tabular}{lr}\toprule
+Eight processors & Mean wait \\ \midrule
+Initial measurement & $177\,\mu\mathrm{s}$ \\
+Analytic prediction & $104\,\mu\mathrm{s}$ \\ \bottomrule
+\end{tabular}\par
+\vspace{3mm}
+\begin{itemize}
+\item The original case found an OS implementation bug.
+\item After correcting the implementation, measured and modeled wait agreed.
+\item Effective processing power was approximately 7.5 processors.
+\end{itemize}
+\pyref{examples.lecture01_intro}
+\end{frame}
+\begin{frame}{Semaphore example: quantify the improvement}
+Let $u=t+h$ denote useful execution time per processor cycle.
+\[
+ 7.5=8\frac{u}{u+104}\quad\Rightarrow\quad u=1560\,\mu\mathrm{s}.
+\]
+The original measured wait gives
+\[
+ PP_{\mathrm{initial}}=8\frac{1560}{1560+177}=7.18.
+\]
+After the fix, effective processing power rises to 7.5. The inference uses rounded values from the notes.
+\begin{block}{Design question}
+For 16 processors, what happens to contention if the semaphore hold time remains constant?
+\end{block}
+\end{frame}
+\begin{frame}{Example 2: memory-system design}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=8mm]
+\node[draw](p){Processors and caches};
+\node[draw,right=of p](n){Interconnection};
+\node[draw,right=of n](m){Shared memories};
+\draw[<->](p)--(n);\draw[<->](n)--(m);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item Questions include memory-module count, path length and request buffering.
+\item IPC can depend on cache-miss frequency, remote references and overlap of outstanding requests.
+\item The historical study compared analytic and cycle-level simulation results.
+\end{itemize}
+\footnotesize The original benchmark data are absent from the archive.
+\end{frame}
+\begin{frame}{Architecture example: estimate IPC}
+Assume an illustrative ideal base CPI of 0.5, a cache-miss rate of 0.02 per instruction, and a 50-cycle effective miss penalty.
+\[
+ CPI=0.5+0.02(50)=1.5,\qquad IPC=1/CPI\approx0.67.
+\]
+If overlap reduces the effective penalty to 20 cycles,
+\[
+ CPI=0.5+0.02(20)=0.9,\qquad IPC\approx1.11.
+\]
+The historical memory-system measurements are unavailable. These values demonstrate a simplified sensitivity calculation.
+\end{frame}
+\begin{frame}{Example 3: scalable media streaming}
+\begin{columns}
+\column{.5\textwidth}
+For normalized demand $N$, unicast uses bandwidth proportional to $N$.
+\[
+ B\approx1.63\ln(N/1.63)
+\]
+The logarithmic expression illustrates a target bound at sufficiently large $N$.
+\column{.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.5cm,xmode=log, xlabel={$N$},ylabel={$B$},xmin=10,xmax=1000,legend pos=north west]
+\addplot[HuskerRed,thick,domain=10:1000,samples=70]{1.63*ln(x/1.63)};
+\addlegendentry{Analytic bound}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Modeling example: bandwidth sensitivity}
+\begin{tabular}{rrr}
+\toprule
+Normalized requests $N$ & Unicast $N$ & $1.63\ln(N/1.63)$\\
+\midrule
+10 & 10 & 2.96\\
+100 & 100 & 6.71\\
+1000 & 1000 & 10.46\\
+\bottomrule
+\end{tabular}\par
+\vspace{3mm}
+\begin{itemize}
+\item For large demand, the logarithmic target grows much more slowly than unicast.
+\item The model indicates the potential benefit of sharing streams.
+\item A practical protocol still needs scheduling and buffer constraints evaluated.
+\end{itemize}
+\end{frame}
+\begin{frame}{Vegas bulk-flow approximation}
+For the historical model with loss probability $p$ and RTT $R$,
+\[
+ W_0=\min\left(\frac{\alpha+\beta}{2}\frac{R}{R-R_{\min}},W_{\max}\right),
+\]
+\[
+ T=\frac{(1-p)/p+W_0}{R\left[(1-p)/(pW_0)+W_0/32+9/8\right]}.
+\]
+The predicted sending rate is useful when choosing a TCP-friendly rate for a media flow.
+\end{frame}
+\begin{frame}{Validation exercise}
+A simulator predicts 180 completions in 10 s; measurement gives 200.
+\[
+ X_{sim}=18,\quad X_{obs}=20\text{ jobs/s},\quad
+ \frac{|18-20|}{20}=10\%.
+\]
+\begin{itemize}
+\item Check whether the workload and observation windows match.
+\item Check completion counters and whether requests are unfinished.
+\item Identify assumptions about service times, queues and routing.
+\end{itemize}
+\pyref{examples.lecture01_intro}
+\end{frame}
+\begin{frame}{Example 4: transport throughput}
+\begin{itemize}
+\item Bulk-transfer behavior depends on loss, RTT, and window management.
+\item A simple formula can estimate throughput and guide rate control.
+\item Validate models over relevant workloads and operating regimes.
+\end{itemize}
+\begin{exampleblock}{Next question}
+If the simulator and analytic result disagree, which model assumptions or measurement methods would you investigate?
+\end{exampleblock}
+\pyref{examples.lecture01_intro}
+\end{frame}
+\end{document}

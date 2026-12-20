@@ -1,0 +1,131 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{9. Distributions and Measures}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Integrate a probability density to find an interval probability.
+\item Derive first and second moments of a continuous random variable.
+\item Interpret variance and coefficient of variation.
+\item Use a Laplace transform to calculate moments.
+\end{itemize}
+\end{frame}
+\begin{frame}{Density and probability}
+For a continuous random variable,
+\[
+ f_X(x)=\frac{dF_X(x)}{dx},\qquad P(a\le X\le b)=\int_a^b f_X(x)\,dx.
+\]
+A valid density is nonnegative and integrates to one.
+\begin{exampleblock}{Uniform from 30 to 90}
+$f(x)=1/60$ on the interval and zero elsewhere. Probability of $30\le X\le60$ is $30/60=.5$.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Validity check for probability densities}
+For $f(x)=2x$ on $0\le x\le.5$, the total area is
+\[
+ \int_{0}^{.5}2x\,dx=.25.
+\]
+This density would need normalization.
+For $g(x)=e^{-4x}+1.5e^{-2x}$ when $x\ge0$:
+\[
+ \int_0^\infty g(x)\,dx=\frac14+\frac{1.5}{2}=1.
+\]
+Since $g(x)\ge0$, this is a valid density.
+\pyref{solutions.assignment05}
+\end{frame}
+\begin{frame}{Exponential density and moments}
+\[
+ f_X(x)=\lambda e^{-\lambda x},\quad x\ge0
+\]
+\[
+ \Rmean[X]=\frac1\lambda,\qquad\Rmean[X^2]=\frac2{\lambda^2}.
+\]
+For $\lambda=.05$, mean is 20 and second moment is 800.
+\[
+ \sigma_X^2=\Rmean[X^2]-\Rmean[X]^2=400.
+\]
+Coefficient of variation $C_X=\sigma_X/\Rmean[X]=1$.
+\end{frame}
+\begin{frame}{Derive the exponential mean}
+Integration by parts gives
+\[
+ \Rmean[X]=\int_0^\infty x\lambda e^{-\lambda x}\,dx
+ =[-xe^{-\lambda x}]_0^\infty+\int_0^\infty e^{-\lambda x}\,dx
+ =\frac1\lambda.
+\]
+Similarly,
+\[
+ \Rmean[X^2]=2\int_0^\infty xe^{-\lambda x}\,dx
+ =\frac2{\lambda^2}.
+\]
+Hence exponential standard deviation equals its mean.
+\end{frame}
+\begin{frame}{Conditional survival}
+For exponential $X$, the probability of surviving at least another $t$ after surviving $x$ is
+\[
+ P(X>x+t\mid X>x)=\frac{e^{-\lambda(x+t)}}{e^{-\lambda x}}=e^{-\lambda t}.
+\]
+The residual lifetime is distributed like the original lifetime.
+\begin{exampleblock}{Interpretation}
+With exponential service times, the expected remaining service time stays equal to $1/\lambda$.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Variance measures relative spread}
+\begin{columns}[T]
+\column{.48\textwidth}
+A deterministic service time of 20 s has mean 20, variance 0 and $C=0$.
+\column{.48\textwidth}
+An exponential service time with mean 20 s has variance 400 and $C=1$.
+\end{columns}
+\vspace{5mm}
+Both service-time models have the same demand. Their queueing delays can differ because service-time variability changes the work remaining at arrival.
+\begin{alertblock}{Question}
+Why do mean service time and utilization alone fail to determine general FCFS queue response?
+\end{alertblock}
+\end{frame}
+\begin{frame}{Laplace transform}
+\[
+ X^*(s)=\Rmean[e^{-sX}]=\int_0^\infty e^{-sx}f_X(x)\,dx
+\]
+For an exponential distribution:
+\[
+ X^*(s)=\frac{\lambda}{\lambda+s}.
+\]
+Moments follow from derivatives:
+\[
+ \Rmean[X^k]=(-1)^k\left.\frac{d^kX^*(s)}{ds^k}\right|_{s=0}.
+\]
+\end{frame}
+\begin{frame}{Laplace moments: differentiation}
+For exponential $X$,
+\[
+ X^*(s)=\frac{\lambda}{\lambda+s}.
+\]
+\[
+ -X^{*\prime}(0)=
+ \left.\frac{\lambda}{(\lambda+s)^2}\right|_0=\frac1\lambda,
+\]
+\[
+ X^{*\prime\prime}(0)=
+ \left.\frac{2\lambda}{(\lambda+s)^3}\right|_0=\frac2{\lambda^2}.
+\]
+The signs alternate because each derivative introduces a factor $-X$.
+\end{frame}
+\begin{frame}{Estimate moments from samples}
+For $m$ observations,
+\[
+ \bar x=\frac1m\sum_i x_i,\qquad
+ \hat\sigma^2=\frac1m\sum_i x_i^2-\bar x^2.
+\]
+The Python assignment uses this population-variance convention. A sample variance with $m-1$ denominator estimates the population variance differently.
+\begin{alertblock}{Exercise}
+Draw 10 and 100,000 independent exponential samples and compare the resulting mean, variance, and coefficient of variation.
+\end{alertblock}
+\pyref{examples.lecture09_measures}
+\end{frame}
+\end{document}

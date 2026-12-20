@@ -1,0 +1,131 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{4. Applications of Little's Law}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Convert between utilization, throughput, visit counts and service demand.
+\item Derive the interactive response-time law for a closed population.
+\item Use class-specific laws to calculate aggregate measures.
+\item Assess sensitivity when a model input is unknown.
+\end{itemize}
+\end{frame}
+\begin{frame}{Utilization law}
+For a single server, the mean number in service equals its busy fraction.
+\[
+ U_k=X_kS_k=XV_kS_k=XD_k
+\]
+Here $X$ is system throughput, $X_k$ is node throughput, and $V_k$ is visits to the node per transaction.
+\begin{exampleblock}{Two calculations}
+$X_k=5$/s and $U=.75$ imply $S=.15$ s.\\
+$X_k=5$/s and $S=.1$ s imply $U=.5$.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Utilization from measured service}
+A measurement window lasts $T=60$ s. A CPU completes 120 visits during 45 s of busy time. The system completes 15 jobs.
+\[
+ X_k=120/60=2,\quad S_k=45/120=.375\text{ s},
+\]
+\[
+ X=15/60=.25,\quad V=120/15=8,\quad D=3\text{ s}.
+\]
+Both routes give the same utilization:
+\[
+ U_k=X_kS_k=2(.375)=XD=.25(3)=.75.
+\]
+\end{frame}
+\begin{frame}{Capacity and queue length}
+\begin{itemize}
+\item For a stationary single-server open queue, require $\lambda S<1$.
+\item If $S=3$ s and $\lambda=.5$/s, offered utilization is 1.5.
+\item Distinguish total queue length and number waiting.
+\end{itemize}
+\[
+ Q=XR=X(W+S)=q+U.
+\]
+\end{frame}
+\begin{frame}{Derive the interactive law}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\node[draw,rounded corners](z){Think center $Z$};\node[draw,rounded corners,right=15mm of z](q){Service network $R$};
+\draw[->](z)--(q) node[midway,above]{$X$};
+\draw[->](q.south)--++(0,-.45)-|(z.south);
+\end{tikzpicture}
+\end{center}
+Little's law gives the mean populations at each center:
+\[
+ N_{think}=XZ,\qquad Q=XR.
+\]
+Their sum equals the constant customer population:
+\[
+ N=XZ+XR=X(Z+R).
+\]
+\end{frame}
+\begin{frame}{Interactive response-time law}
+\[
+ N=X(R+Z),\qquad Q=XR
+\]
+\begin{exampleblock}{File server}
+A 64-workstation population has mean think time 3 s and response 0.2 s.
+\[
+ X=\frac{64}{3+.2}=20\text{ requests/s},\qquad Q=20(.2)=4.
+\]
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Paging and CPU examples}
+\begin{exampleblock}{Page faults}
+A paging disk has $U=.8$ and $S=.01$ s. It completes 80 operations/s. If the system completes 5 transactions/s, $V=80/5=16$ page faults per transaction.
+\end{exampleblock}
+\begin{exampleblock}{CPU}
+A CPU utilization of .75 with demand 3 s/job implies $X=.25$ jobs/s or 15 jobs/min.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Multiple classes: a weighted mean}
+Suppose a server completes two classes of transactions with:
+\[
+ X_A=4\text{/s},\quad R_A=.5\text{ s},\qquad
+ X_B=1\text{/s},\quad R_B=2\text{ s}.
+\]
+\begin{tabular}{lrr}
+\toprule
+Class & Throughput & Mean population\\\midrule
+A&4&2\\ B&1&2\\ Total&5&4\\\bottomrule
+\end{tabular}
+\[
+ R=\frac{2+2}{5}=.8\text{ s}.
+\]
+\end{frame}
+\begin{frame}{Graduate population: sensitivity analysis}
+Assume 180 graduate students, 65 MS graduates per year and 10 PhD graduates per year.
+\[
+ N_{PhD}=180-65R_{MS},\qquad R_{PhD}=N_{PhD}/10.
+\]
+\begin{tabular}{rrr}\toprule
+Assumed MS years & Inferred PhD students & PhD years\\\midrule
+1.75&66.25&6.625\\
+2.00&50.00&5.000\\
+2.25&33.75&3.375\\\bottomrule
+\end{tabular}\par
+\vspace{2mm}
+The estimates are long-run average populations. The sensitivity is large enough that measuring MS residence time would improve the conclusion.
+\end{frame}
+\begin{frame}{Multiple customer classes}
+For class $c$, $N_c=X_cR_c$. Aggregate by arrival or completion throughput:
+\[
+ R=\frac{\sum_c X_cR_c}{\sum_c X_c}.
+\]
+\begin{exampleblock}{Graduate students}
+180 total students, 65 MS graduates/year, 10 PhD graduates/year. Assume MS residence of two years.
+\[
+ N_{MS}=130,\quad N_{PhD}=50,\quad R_{PhD}=5\text{ yr}.
+\]
+If MS residence changes by $\Delta$ years, inferred PhD population changes by $-65\Delta$.
+\end{exampleblock}
+\pyref{examples.lecture04_little}
+\end{frame}
+\end{document}

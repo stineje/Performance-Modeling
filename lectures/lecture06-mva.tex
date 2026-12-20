@@ -1,0 +1,150 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{6. Mean Value Analysis}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Relate the number of customers seen at arrival to mean queue length.
+\item Derive the M/M/1 mean response time from operational laws.
+\item Apply the MVA recursion to a closed network.
+\item Compare mean-value solutions with bottleneck bounds.
+\end{itemize}
+\end{frame}
+\begin{frame}{Deterministic versus random arrivals}
+\begin{center}\queuepicture\end{center}
+At 12 arrivals/min, fixed spacing is 5 s. For fixed service of 3 s, no customer waits.
+\[
+ R=3\text{ s},\qquad U=Q=.6.
+\]
+With Poisson arrivals and exponential service, an arrival can encounter other jobs.
+\[
+ R=S(1+Q)=S(1+\lambda R).
+\]
+\end{frame}
+\begin{frame}{Arrival observations and the service seen}
+With Poisson arrivals, arriving jobs sample the stationary queue distribution (PASTA).
+For exponential service, memorylessness gives mean remaining service $S$.
+\[
+ \Rmean[R]=S(1+\Rmean[Q_{arrival}])=S(1+Q).
+\]
+Using Little's law, $Q=\lambda R$:
+\[
+ R=S+\lambda S R\quad\Rightarrow\quad
+ R(1-\lambda S)=S.
+\]
+This reasoning needs stable operation and the exponential service assumptions.
+\end{frame}
+\begin{frame}{Open M/M/1}
+\begin{columns}
+\column{.5\textwidth}
+\[
+ R=\frac{S}{1-U},\qquad U=\lambda S
+\]
+For $\lambda=.2$/s and $S=3$ s,
+\[
+ R=7.5\text{ s},\quad Q=1.5.
+\]
+\column{.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.7cm,xlabel={$U$},ylabel={$R/S$},xmin=0,xmax=1,ymin=0,ymax=12]
+\addplot[HuskerRed,thick,domain=0:.91,samples=70]{1/(1-x)};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Open network example}
+$\lambda=.2$/s, $S_1=3$ s, $S_2=1$ s, $V_1=1$, $V_2=4$.
+\[
+\begin{aligned}
+ X_1&=.2,&U_1&=.6,&R_1^{visit}&=7.5\
+ X_2&=.8,&U_2&=.8,&R_2^{visit}&=5
+\end{aligned}
+\]
+Total transaction response:
+\[
+ R=V_1R_1^{visit}+V_2R_2^{visit}=27.5\text{ s}.
+\]
+\end{frame}
+\begin{frame}{Closed networks: arrival theorem}
+A customer arriving at a single-class product-form center in a population-$n$ network sees the equilibrium distribution of the network with that customer removed.
+\[
+ Q_{arrival,k}(n)=Q_k(n-1).
+\]
+At $n=1$, no other customer is present:
+\[
+ R_k(1)=D_k,quad R(1)=\sum_kD_k+D_{delay}.
+\]
+Use this base case to build the next population's average queue lengths.
+\end{frame}
+\begin{frame}{Closed-network MVA}
+With single-class product-form FCFS exponential service centers:
+\[
+\begin{aligned}
+ Q_k(0)&=0\\
+ R_k(n)&=D_k[1+Q_k(n-1)]\\
+ R(n)&=\sum_k R_k(n)+D_{\mathrm{delay}}\\
+ X(n)&=\frac{n}{Z+R(n)}\\
+ Q_k(n)&=X(n)R_k(n).
+\end{aligned}
+\]
+Delay center residence equals its demand; it does not incur queueing.
+\end{frame}
+\begin{frame}{MVA worked iteration: $N=1$}
+Example network: two centers with $D_1=3$ s, $D_2=4$ s, and think time $Z=10$ s.
+\[
+ R_1(1)=3,\quad R_2(1)=4,\quad R(1)=7.
+\]
+\[
+ X(1)=\frac1{10+7}=.05882\text{ jobs/s}
+\]
+\[
+ Q_1(1)=.17647,\quad Q_2(1)=.23529.
+\]
+Population check: $XZ+Q_1+Q_2=1$.
+\end{frame}
+\begin{frame}{MVA worked iteration: $N=2$}
+Use the queue lengths from $N=1$:
+\[
+ R_1(2)=3(1+.17647)=3.52941\text{ s}
+\]
+\[
+ R_2(2)=4(1+.23529)=4.94118\text{ s}
+\]
+\[
+ R(2)=8.47059,\quad X(2)=\frac2{10+8.47059}=.10828.
+\]
+\[
+ Q_1(2)=.38217,\qquad Q_2(2)=.53503.
+\]
+\end{frame}
+\begin{frame}{MVA results across population}
+\begin{tabular}{rrrrr}
+\toprule
+$N$ & $X$ (jobs/s)& $R$ (s) & $U_1$ & $U_2$\\\midrule
+1&.0588&7.00&.1765&.2353\\
+2&.1083&8.47&.3248&.4331\\
+4&.1780&12.47&.5340&.7120\\
+8&.2327&24.38&.6982&.9309\\
+16&.2485&54.38&.7456&.9941\\
+32&.2500&118.01&.7500&.9999\\\bottomrule
+\end{tabular}\par
+\vspace{2mm}
+As population increases, node 2 approaches saturation. Response rises substantially even as throughput approaches its limit.
+\pyref{examples.lecture06_mva}
+\end{frame}
+\begin{frame}{Bottleneck bounds and numerical exploration}
+\[
+ X(N)\le\min\left\{\frac1{D_{\max}},\frac{N}{Z+\sum_kD_k}\right\}
+\]
+For demands $(3,4)$ s and think time $10$ s, the asymptotic throughput is bounded by 0.25 jobs/s.
+\begin{exampleblock}{Exercise}
+Compute MVA at $N=1,2,4,8,16$ and compare its predicted response and throughput to the bounds.
+\end{exampleblock}
+\pyref{examples.lecture06_mva}
+\end{frame}
+\end{document}
