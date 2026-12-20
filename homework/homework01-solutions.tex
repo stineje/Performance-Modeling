@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\input{common.tex}
+\begin{document}
+\hwtitle{Homework 1 -- Worked Solutions}{Operational Laws, Queueing, and Mean Value Analysis}
+Instructor solution key. Numerical tolerances should reflect rounding. Award partial credit for correct modeling and derivations with arithmetic slips. Run the reference script from the repository root.\\
+\texttt{python3 -m solutions.homework01}
+
+\problem{1}{Performance counters and capacity}{12}
+
+\textbf{(a) [5]} $X=2400/600=4$ jobs/s. For each device use
+\[
+ X_k=C_k/T,\quad V_k=C_k/C,\quad S_k=B_k/C_k,\quad D_k=V_kS_k,\quad U_k=B_k/T.
+\]
+\begin{center}
+\begin{tabular}{lrrrrr}\toprule
+Device& $X_k$ (visits/s) & $V_k$ & $S_k$ (s) & $D_k$ (s/job) & $U_k$\\\midrule
+CPU &12&3&.04&.12&.48\\
+Disk&6&1.5&.10&.15&.60\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(b) [3]} CPU: $3(4)=12$ visits/s and $4(.12)=12(.04)=.48$. Disk: $1.5(4)=6$ visits/s and $4(.15)=6(.10)=.60$. Counts should come from the same system boundary and measurement period, with stable flow and enough observations to reduce boundary effects from incomplete transactions.
+
+\textbf{(c) [2]} Disk has the largest demand, .15 s/job; $X\le 1/.15=6.6667$ jobs/s. Stability requires $\lambda D_k<1$ at every single-server center, hence $\lambda<6.6667$ jobs/s.
+
+\textbf{(d) [2]} At 6 jobs/s, CPU offered utilization is $.72$ and disk $.90$. Both are below one; the disk remains the bottleneck and high disk utilization can cause substantial queueing.
+
+\problem{2}{Routing and an open queueing network}{14}
+
+\textbf{(a) [4]} CPU entry from outside is one visit/transaction. CPU sends half its completions to A and one quarter to B; each disk returns to CPU.
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\node[draw](c) at (0,0){CPU};\node[draw](a) at (3,1){A};\node[draw](b) at (3,-1){B};
+\draw[->] (-2,0)--(c) node[midway,above]{arrival};
+\draw[->] (c) to[bend left=12] node[above]{.50} (a);
+\draw[->] (a) to[bend left=12] node[below]{1} (c);
+\draw[->] (c) to[bend right=12] node[below]{.25} (b);
+\draw[->] (b) to[bend right=12] node[above]{1} (c);
+\draw[->] (c.south) -- ++(0,-1.3) node[below]{exit .25};
+\end{tikzpicture}
+\end{center}
+\[
+ V_C=1+V_A+V_B,\quad V_A=.5V_C,\quad V_B=.25V_C.
+\]
+Then $.25V_C=1$ gives $(V_C,V_A,V_B)=(4,2,1)$.
+
+\textbf{(b) [3]} Demands are $(.16,.16,.12)$ s/job. CPU and A tie for the bottleneck; capacity is 6.25 jobs/s and stability requires $\lambda<6.25$.
+
+\textbf{(c) [5]} Apply $X_k=\lambda V_k$; $U_k=X_kS_k$; per-visit response $R_k^{visit}=S_k/(1-U_k)$; $Q_k=X_kR_k^{visit}$.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+Node& $X_k$ & $U_k$ & $R_k^{visit}$ (s)& $Q_k$\\\midrule
+CPU&16&.64&.111111&1.77778\\
+A&8&.64&.222222&1.77778\\
+B&4&.48&.230769&.923077\\\bottomrule
+\end{tabular}
+\end{center}
+The total transaction residence includes repeated visits:
+\[
+ R=4(.111111)+2(.222222)+(.230769)=1.119658\text{ s}.
+\]
+$Q=1.77778+1.77778+.923077=4.478632=4R$.
+
+\textbf{(d) [2]} At 7 jobs/s the offered utilization is $(1.12,1.12,.84)$. CPU and A are overloaded. The finite stationary network mean response formula cannot be applied at those rates.
+
+\problem{3}{Little's law and multiple classes}{10}
+
+\textbf{(a) [4]} $N_A=3(.4)=1.2$, $N_B=2(1.2)=2.4$, $N=3.6$, $X=3+2=5$ jobs/s.
+
+\textbf{(b) [3]} $R=N/X=3.6/5=.72$ s, equivalently $[3(.4)+2(1.2)]/5$. Weight each class by its share of completions.
+
+\textbf{(c) [3]} Applying Little's law to the entire closed system,
+\[
+ N=X(R+Z),\quad R=30/6-4=1\text{ s},\quad N_{think}=6(4)=24,\quad Q=6(1)=6.
+\]
+
+\problem{4}{FCFS trace and time-weighted occupancy}{14}
+
+\textbf{(a) [5]} Recursion: $b_i=\max(a_i,d_{i-1})$, $d_i=b_i+s_i$, $W_i=b_i-a_i$, $R_i=d_i-a_i$; start with the server available at zero.
+\begin{center}
+\begin{tabular}{crrrrrr}\toprule
+Job&$a_i$&$s_i$&$b_i$&$d_i$&$W_i$&$R_i$\\\midrule
+1&0&3&0&3&0&3\\
+2&1&2&3&5&2&4\\
+3&2&1&5&6&3&4\\
+4&7&2&7&9&0&2\\
+5&8&4&9&13&1&5\\
+6&12&1&13&14&1&2\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(b) [4]} Use right-continuous occupancy with an arrival counted at its event time and departure removed at its event time. Values at isolated endpoints contribute no area.
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.85\linewidth,height=2in,xlabel={Time (s)},ylabel={Number in system},xmin=0,xmax=14,ymin=0,ymax=3.5,xtick={0,1,2,3,5,6,7,8,9,12,13,14}]
+\addplot[HuskerRed,thick,const plot] coordinates{(0,1)(1,2)(2,3)(3,2)(5,1)(6,0)(7,1)(8,2)(9,1)(12,2)(13,1)(14,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Area $=1+2+3+2(2)+1+0+1+2+3(1)+2+1=20$ job-s. Thus $Q=20/14=1.428571$.
+
+\textbf{(c) [3]} $T=14$ s, total service 13 s, total wait 7 s, total residence 20 s.
+\[
+ X=6/14=.428571,\quad U=13/14=.928571,\quad
+ W=7/6=1.166667\text{ s},\quad R=20/6=3.333333\text{ s}.
+\]
+Mean waiting population $q=7/14=.5$.
+
+\textbf{(d) [2]} $XR=(6/14)(20/6)=20/14$ and $q+U=.5+13/14=20/14$. Draining means every customer contributes its full residence to the occupancy area and is counted once among completions.
+
+\problem{5}{Open M/M/1 and latency target}{12}
+
+\textbf{(a) [4]} Poisson arrivals see the stationary queue distribution (PASTA). Exponential service means the remaining service has mean $S$. Hence $R=S(1+Q)$. Substituting $Q=\lambda R$ and rearranging gives $R=S/(1-\lambda S)$ for $\lambda S<1$. FCFS, infinite waiting space and steady-state flow are assumed.
+
+\textbf{(b,c) [6]} $U=\lambda S$, $W=R-S$, $Q=\lambda R$, $q=\lambda W$.
+\begin{center}
+\begin{tabular}{rrrrrr}\toprule
+$S$ (s)&$U$&$R$ (s)&$W$ (s)&$Q$&$q$\\\midrule
+.12&.72&.428571&.308571&2.571429&1.851429\\
+.09&.54&.195652&.105652&1.173913&.633913\\\bottomrule
+\end{tabular}
+\end{center}
+Response reduction $=100(.428571-.195652)/.428571=54.35\%$.
+
+\textbf{(d) [2]} For stable $S$, solve $S/(1-6S)\le .3$ to get $2.8 S\le .3$, hence $S\le .1071429$ s. This also satisfies $S<1/6$.
+
+\problem{6}{Closed-network mean value analysis}{16}
+
+\textbf{(a) [4]} The arrival theorem gives $Q_k(n-1)$ as the mean number encountered when one customer is removed from the network. Initialize $Q_k(0)=0$, then
+\[
+ R_k(n)=D_k[1+Q_k(n-1)],\quad R(n)=\sum R_k(n),\quad
+ X(n)=n/[Z+R(n)],\quad Q_k(n)=X(n)R_k(n).
+\]
+Population must satisfy $n=X(n)Z+\sum_k Q_k(n)$, utilization $U_k=X D_k$.
+
+\textbf{(b) [4]} At $n=1$, $R_1=.12$, $R_2=.15$, $R=.27$, $X=1/1.07=.934579$. The queue lengths are .112150 and .140187. At $n=2$,
+\[
+ R_1=.12(1+.112150)=.133458,quad R_2=.15(1+.140187)=.171028.
+\]
+$R=.304486$, $X=2/1.104486=1.810797$, queues .241665 and .309697.
+
+\textbf{(c) [5]} A direct implementation initializes a length-two queue vector. Each iteration computes a new residence vector from the old queues, then computes throughput and updates queues simultaneously.
+\begin{center}
+\begin{tabular}{rrrrrrr}\toprule
+$N$&$X$&$R$&$Q_1$&$Q_2$&$U_1$&$U_2$\\\midrule
+1&.93458&.27000&.11215&.14019&.11215&.14019\\
+2&1.81080&.30449&.24167&.30970&.21730&.27162\\
+4&3.35006&.39401&.55889&.76106&.40201&.50251\\
+8&5.39598&.68258&1.40957&2.27364&.64752&.80940\\
+16&6.51108&1.65735&3.03479&7.75634&.78133&.97666\\
+32&6.66265&4.00289&3.93653&22.73335&.79952&.99940\\\bottomrule
+\end{tabular}
+\end{center}
+The reference script implements the recurrence independently, checks every quantity against the library MVA, and verifies $XZ+\sum Q_k=N$ in each row.
+
+\textbf{(d) [3]} $D_{max}=.15$ and $D=.27$. Bounds are $X\le\min(1/.15,N/1.07)$ and $R\ge\max(.27,.15N-.8)$. At both $N=16,32$, $X\le6.66667$; $R\ge1.6,4.0$ s respectively. Node 2 is saturated as population increases, so growing queues absorb almost all additional customers.
+
+\problem{7}{Simulation versus analysis}{14}
+
+\textbf{(a) [3]} $\lambda=\rho/S=5,9$ jobs/s. Theoretical responses are $.1/(1-.5)=.2$ s and $.1/(1-.9)=1$ s.
+
+\textbf{(b,c) [8]} Five independent seeds per setting, alternating interarrival and service draws, produce the following reference results:
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+$\rho$&Arrivals/run&Mean $R$ (s)&SD of $R$ estimates (s)&Relative error\\\midrule
+.5&1,000&.204483&.022841&2.241\%\\
+.5&50,000&.199866&.002558&.0669\%\\
+.9&1,000&.858111&.409376&14.189\%\\
+.9&50,000&.948349&.047435&5.165\%\\\bottomrule
+\end{tabular}
+\end{center}
+The script checks $Q=XR$ for every drained trace. Rounding or alternate random draw ordering can produce different estimates; the population model and independent seed handling should still be correct.
+
+\textbf{(d) [3]} High utilization leads to longer busy periods and greater correlation and variability in response. Starting empty introduces transient bias. Draining avoids censoring but the observation window includes startup and end effects. A longer run and independent replications reduce uncertainty; a dedicated warm-up interval can further reduce bias.
+
+\problem{8}{Design decision and bottleneck migration}{8}
+
+\textbf{(a,b) [6]} For the open network, $R=\sum_k D_k/(1-4D_k)$ and capacity is $1/\max_k D_k$. For the closed network apply the preceding MVA recurrence.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+Design&Capacity&Open $R$ (s)&Closed $X$&Closed $R$ (s)\\\midrule
+Baseline&6.6667&.605769&6.511081&1.657349\\
+CPU upgrade&6.6667&.453947&6.662513&1.601496\\
+Disk upgrade&8.3333&.337912&8.243324&1.140965\\\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(c) [2]} Upgrade the disk for all of the stated objectives. It removes the disk bottleneck and makes CPU the new bottleneck. The CPU upgrade improves open latency but leaves capacity at 6.6667. A different workload, demand ratio or cost may change the preferred investment.
+\end{document}

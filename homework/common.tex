@@ -1,0 +1,28 @@
+\usepackage[letterpaper,margin=.8in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\definecolor{HuskerRed}{HTML}{D00000}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[enumerate]{itemsep=4pt,topsep=4pt,leftmargin=*}
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{ECEN 4233 -- Spring 2027}
+\rhead{University of Nebraska--Lincoln}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\setlength{\headheight}{14pt}
+\newcommand{\hwtitle}[2]{\begin{center}
+ {\Large\bfseries\color{HuskerRed}#1}\\[3pt]
+ {\large #2}\\[6pt]
+ James E. Stine
+ \end{center}\hrule\vspace{7pt}}
+\newcommand{\problem}[3]{\section*{#1. #2 \hfill (#3 points)}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}

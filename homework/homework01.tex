@@ -1,0 +1,91 @@
+\documentclass[11pt]{article}
+\input{common.tex}
+\begin{document}
+\hwtitle{Homework 1}{Operational Laws, Queueing, and Mean Value Analysis}
+\textbf{Total: 100 points.} Lectures 1, 2, 3, 4, and 6.
+
+Show your derivations, intermediate calculations and units. Unless stated otherwise, use seconds and jobs per second. Give a minimum of four significant digits for numerical comparisons. For programming problems submit your Python source, seed values, output tables, and a brief interpretation. Use the course repository from its root, where the modules under \texttt{vernon/} are importable. You may call those modules for verification; derivations and interpretation are your own.
+
+\problem{1}{Performance counters and capacity}{12}
+A web service completes 2,400 transactions during a 600-second observation interval. The following are device counters measured over the same interval.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Device & Completed visits & Busy time (s)\\\midrule
+CPU & 7,200 & 288\\
+Disk & 3,600 & 360\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=(\alph*)]
+\item (5) Find system throughput $X$ and each device's throughput $X_k$, mean visit count $V_k$, mean service time $S_k$, demand $D_k$ and utilization $U_k$.
+\item (3) Verify forced flow and utilization laws numerically. Explain the measurement assumptions required for the visit counts to estimate steady-state values.
+\item (2) Identify the bottleneck and upper throughput bound. State the stability condition for an open system.
+\item (2) If the request arrival rate increases to 6 jobs/s and demands remain fixed, calculate both offered utilizations. Is the new workload feasible?
+\end{enumerate}
+
+\problem{2}{Routing and an open queueing network}{14}
+A transaction enters a CPU. After each CPU service, it exits with probability .25, visits disk A with probability .50, or visits disk B with probability .25. Every disk completion returns to the CPU. Mean exponential service times are 0.04 s at the CPU, 0.08 s at A, and 0.12 s at B. External arrivals are Poisson.
+\begin{enumerate}[label=(\alph*)]
+\item (4) Draw the routing graph and write and solve its traffic equations for expected visits.
+\item (3) Determine each demand, the bottleneck(s), and the maximum feasible external arrival rate.
+\item (5) At $\lambda=4$ jobs/s, use the open Jackson-network/M/M/1 model to compute $X_k$, $U_k$, per-visit residence time, and $Q_k$ for each device. Calculate total transaction residence time and verify Little's law for the network.
+\item (2) Explain what happens to the model if $\lambda=7$ jobs/s, identifying overloaded centers.
+\end{enumerate}
+
+\problem{3}{Little's law and multiple classes}{10}
+An open server receives two classes of work. Class A completes 3 jobs/s and has mean response .4 s. Class B completes 2 jobs/s and has mean response 1.2 s.
+\begin{enumerate}[label=(\alph*)]
+\item (4) Determine both mean class populations, system throughput and total mean population.
+\item (3) Determine aggregate mean response. Explain how to weight the class residence times appropriately.
+\item (3) A separate closed system has 30 users, mean think time 4 s, and observed throughput 6 jobs/s. Derive its mean response, number thinking, and mean number at the server.
+\end{enumerate}
+
+\problem{4}{FCFS trace and time-weighted occupancy}{14}
+A single server starts empty at time 0. Jobs are served FCFS without preemption. The trace is drained after the final completion.
+\begin{center}
+\begin{tabular}{crr}\toprule
+Job & Arrival time (s) & Service time (s)\\\midrule
+1&0&3\\2&1&2\\3&2&1\\4&7&2\\5&8&4\\6&12&1\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=(\alph*)]
+\item (5) Build a table with start, completion, waiting and response times for every job.
+\item (4) Draw $N(t)$ (all waiting or in service) for the complete interval and calculate occupancy by integrating the step function. State your convention at simultaneous events.
+\item (3) Calculate throughput, busy fraction, mean waiting and response time, and time-average number waiting.
+\item (2) Numerically verify $Q=XR$ and $Q=q+U$. Explain why draining is relevant to the finite-window equality.
+\end{enumerate}
+
+\problem{5}{Open M/M/1 and latency target}{12}
+A bottleneck receives a Poisson arrival rate of 6 jobs/s. Its service times are exponential with mean 0.12 s.
+\begin{enumerate}[label=(\alph*)]
+\item (4) Derive $R=S/(1-\lambda S)$ using the arrival observation and Little's law. State the assumptions.
+\item (3) Calculate $U$, $R$, $W$, $Q$ and $q$.
+\item (3) Repeat the calculation if service time decreases to 0.09 s. Calculate the percentage reduction in response time.
+\item (2) Derive the largest mean service time that can meet a mean response-time target of 0.30 s at the stated arrival rate.
+\end{enumerate}
+
+\problem{6}{Closed-network mean value analysis}{16}
+A closed interactive system has population $N$, mean external think time $Z=.8$ s, and two single-server service centers with total per-transaction demands $D_1=.12$ s and $D_2=.15$ s. Assume the single-class product-form MVA assumptions.
+\begin{enumerate}[label=(\alph*)]
+\item (4) State the arrival theorem and write the MVA recurrence, including the initial conditions and the population conservation check.
+\item (4) Perform the $N=1$ and $N=2$ iterations by hand. Show each center residence time, system throughput, response time, and queue length.
+\item (5) Implement MVA in Python from the recurrence. Tabulate $X$, $R$, $Q_1,Q_2$, and $U_1,U_2$ for $N=1,2,4,8,16,32$. Verify using \texttt{vernon.queues.closed\_mva}.
+\item (3) Calculate the throughput upper bound and response lower bound at $N=16,32$. Identify the bottleneck and explain why raising population eventually gives little throughput improvement.
+\end{enumerate}
+
+\problem{7}{Simulation versus analysis}{14}
+Construct an open M/M/1 experiment using the repository's \texttt{synthetic\_queue} or an independent FCFS trace simulator. Use $S=.1$ s and $\rho=.5,.9$.
+\begin{enumerate}[label=(\alph*)]
+\item (3) For each utilization, derive $\lambda$ and predicted steady-state $R$.
+\item (5) Simulate 1,000 and 50,000 arrivals for each utilization, using independent seeds 4233--4237. For reproducibility, initialize the generator for each run, and for each job draw an exponential interarrival followed by exponential service. Start empty; drain before calculating measures.
+\item (3) Report the mean and sample standard deviation of the five response estimates for each $(\rho,n)$ combination and relative error of the mean versus theory. Verify $Q=XR$ per run.
+\item (3) Discuss variance, warm-up and end effects. Explain why a longer run at high utilization can still disagree with the stationary prediction.
+\end{enumerate}
+
+\problem{8}{Design decision and bottleneck migration}{8}
+Return to the system with demands $(.12,.15)$ s. An equal-cost investment halves either CPU demand or disk demand. Evaluate the baseline and both alternatives.
+\begin{enumerate}[label=(\alph*)]
+\item (3) Calculate capacity and mean response for an open system with $\lambda=4$ jobs/s, using a single visit to each exponential service center.
+\item (3) Calculate closed MVA throughput and response at $N=16$, $Z=.8$ s.
+\item (2) Recommend an upgrade, supporting it with the numerical results and the new bottleneck identity. Discuss whether the recommendation depends on which metric is optimized.
+\end{enumerate}
+\end{document}

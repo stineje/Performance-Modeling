@@ -28,7 +28,8 @@ python3 -m solutions.dates 1 12 3 4
 | `vernon/` | Reusable operational-law, queueing, distribution, fitting and TCP models |
 | `examples/` | Numbered runnable lecture examples, formula demonstrations, plotting data generation |
 | `lectures/` | Editable Beamer lecture sources, compiled PDFs and build instructions |
-| `solutions/` | Assignment 5 and Java debugger exercise in Python |
+| `homework/` | Two 100-point assignments and instructor solution PDFs/LaTeX |
+| `solutions/` | Homework reference scripts, Assignment 5 and the Java debugger exercise |
 | `data/` | Labeled synthetic samples for the fitting tutorial |
 | `tests/` | Unit checks for formulas, fitting, simulation and solutions |
 | `docs/SOURCE_MAP.md` | Source-by-source inventory and limitations |
@@ -77,3 +78,7 @@ All example data that is generated locally is identified as illustrative or synt
 ## Beamer lecture notes
 
 Ten lecture decks based on the course handouts are in [lectures/](lectures/README.md). Run `make -C lectures` to compile them, or open the included PDFs in `lectures/pdf/`.
+
+## Homework assignments
+
+The [homework directory](homework/README.md) has two extensive 100-point assignments with separate student handouts and instructor solutions. Run the numerical solution scripts from the repo root using `python3 -m solutions.homework01` and `python3 -m solutions.homework02`. Compile the PDFs with `make -C homework`.
