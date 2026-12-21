@@ -24,6 +24,25 @@
 \end{itemize}
 The model estimates the steady-state packet sending rate of a bulk transfer.
 \end{frame}
+\begin{frame}{Why would sending less help the network?}
+When a bottleneck queue fills, a dropped packet may already have consumed capacity on several links. Retransmissions compete with fresh data. A busy network can deliver very little useful data.
+\medskip
+
+Van Jacobson's 1988 work on congestion control addressed this danger of congestion collapse.
+\begin{block}{What can the sender observe?}
+Acknowledgments show that data has reached the receiver. A sender can use that feedback to pace new transmissions and adjust how much data it keeps in flight.
+\par\scriptsize\href{https://www.rfc-editor.org/rfc/rfc5681.html}{RFC 5681, TCP Congestion Control, sections 1 and 3 and reference Jac88}
+\end{block}
+\end{frame}
+\begin{frame}{How large must the window be to keep a link busy?}
+A path can carry 10 MB/s and the round trip takes 40 ms. Assume a steady stream, immediate ACKs and no loss. Apply Little's law to bytes sent but still unacknowledged.
+\[
+ N=XR=(10\text{ MB/s})(.040\text{ s})=.4\text{ MB}.
+\]
+\begin{block}{What if the sender can keep only 0.1 MB in flight?}
+It runs out of credit after 10 ms at link speed. The first ACKs arrive around 40 ms. The window limits the average rate to $.1/.040=2.5$ MB/s. A larger window helps until another limit takes over.
+\end{block}
+\end{frame}
 \begin{frame}{Throughput, goodput, and window limit}
 The source defines throughput in packets transmitted per second, including retransmitted packets. Goodput counts unique successfully delivered data.
 \[

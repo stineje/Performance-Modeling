@@ -15,6 +15,24 @@
 \item Calculate an expected value and generate samples from a CDF.
 \end{itemize}
 \end{frame}
+\begin{frame}{Where does randomness enter a computer?}
+A cache lookup can be deterministic given the address and cache state. An analyst choosing a request from a trace may know neither.
+\medskip
+
+Suppose 90 of 100 requests hit in 1 ms and 10 miss in 21 ms. Choose one row uniformly. Let $T$ be its latency.
+\begin{block}{Why assign probabilities?}
+The sampling rule gives $P(T=21)=10/100$. It describes this trace exactly. Using .10 for tomorrow's traffic adds an assumption that the workload and cache behavior will persist.
+\end{block}
+\end{frame}
+\begin{frame}{Can a different sampling rule change the answer?}
+Replay those requests back to back on one server. Freeze the replay at a uniformly chosen instant. How likely are we to see a miss?
+\[
+ \frac{10(21)}{90(1)+10(21)}=\frac{210}{300}=.70.
+\]
+\begin{block}{Why the profiler and the request log disagree}
+A miss occupies 21 times as much time as a hit. The profiler sees misses 70\% of the time even though they account for 10\% of requests. Specify what you draw at random before naming a distribution.
+\end{block}
+\end{frame}
 \begin{frame}{Random variables}
 A random variable maps outcomes to numerical values. Examples include processor count, file size, routing decision, and job service time.
 \[

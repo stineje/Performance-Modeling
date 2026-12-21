@@ -1,0 +1,251 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{4. Applications of Little's Law}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Convert between utilization, throughput, visit counts and service demand.
+\item Derive the interactive response-time law for a closed population.
+\item Use class-specific laws to calculate aggregate measures.
+\item Assess sensitivity when a model input is unknown.
+\end{itemize}
+\end{frame}
+\begin{frame}{Where does the clock start and stop?}
+A server completes 100 requests/s. An average request waits 12 ms and spends 8 ms in service. Put a separate counter around each stage.
+\[
+ \underbrace{100(.012)}_{\text{waiting}}+
+ \underbrace{100(.008)}_{\text{in service}}=
+ \underbrace{100(.020)}_{\text{whole system}}=2.
+\]
+\begin{block}{How can there be 0.8 requests in service?}
+A single server holds either zero or one request. Its time average is the fraction of time it is busy. That is why Little's law applied to the service stage gives utilization.
+\end{block}
+\end{frame}
+\begin{frame}{What if a request visits the same device twice?}
+Each of the 100 requests/s makes two visits of 4 ms each. Imagine a turnstile at the device entrance. It clicks 200 times per second.
+\[
+ 200\text{ visits/s}\,(.004\text{ s/visit})=
+ 100\text{ requests/s}\,(.008\text{ s/request})=.8.
+\]
+\begin{block}{A quick audit of a performance report}
+Multiplying 100 by .004 gives .4. The units leave a factor of visits per request unaccounted for. Ask what event increments each counter before combining measurements.
+\end{block}
+\end{frame}
+\begin{frame}{Service time, demand and throughput}
+A device has mean service time $S_k$ per visit and $V_k$ visits per transaction.
+\[
+ D_k=V_kS_k,\quad X_k=V_kX,\quad U_k=X_kS_k=XD_k.
+\]
+If a CPU performs 8 visits per transaction at .375 s each, demand is 3 s. A system throughput of .25 jobs/s produces utilization .75.
+\end{frame}
+\begin{frame}{Utilization law}
+For a single server, the mean number in service equals its busy fraction.
+\[
+ U_k=X_kS_k=XV_kS_k=XD_k
+\]
+Here $X$ is system throughput, $X_k$ is node throughput, and $V_k$ is visits to the node per transaction.
+\begin{exampleblock}{Two calculations}
+$X_k=5$/s and $U=.75$ imply $S=.15$ s.\\
+$X_k=5$/s and $S=.1$ s imply $U=.5$.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Utilization from measured service}
+A measurement window lasts $T=60$ s. A CPU completes 120 visits during 45 s of busy time. The system completes 15 jobs.
+\[
+ X_k=120/60=2,\quad S_k=45/120=.375\text{ s},
+\]
+\[
+ X=15/60=.25,\quad V=120/15=8,\quad D=3\text{ s}.
+\]
+Both routes give the same utilization:
+\[
+ U_k=X_kS_k=2(.375)=XD=.25(3)=.75.
+\]
+\end{frame}
+\begin{frame}{The bottleneck bound}
+At each single server, $XD_k\le1$.
+Therefore
+\[
+ X\le\min_k\frac1{D_k}=\frac1{\max_k D_k}.
+\]
+If $D_{CPU}=.12$ and $D_{disk}=.15$ s/job, capacity is bounded by 6.667 jobs/s. Doubling CPU speed halves CPU demand but leaves the disk bound unchanged.
+\begin{block}{Limit versus operating point}
+A stochastic open queue needs slack below full utilization to maintain finite mean delay.
+\end{block}
+\end{frame}
+\begin{frame}{From total population to waiting population}
+Let $I(t)$ be a busy indicator (0 or 1) and $N(t)$ the number of jobs at the server. The instantaneous number waiting is $N(t)-I(t)$.
+\[
+ q=\Rmean[N(t)]-\Rmean[I(t)]=Q-U.
+\]
+Suppose $Q=1.5,U=.6$. Then $q=.9$. At throughput $.2$/s, $W=q/X=4.5$ s and $R=Q/X=7.5$ s.
+\end{frame}
+\begin{frame}{Capacity and queue length}
+\begin{itemize}
+\item For a stationary single-server open queue, require $\lambda S<1$.
+\item If $S=3$ s and $\lambda=.5$/s, offered utilization is 1.5.
+\item Distinguish total queue length and number waiting.
+\end{itemize}
+\[
+ Q=XR=X(W+S)=q+U.
+\]
+\end{frame}
+\begin{frame}{Derive the interactive law}
+\begin{center}
+\begin{tikzpicture}[>=Stealth]
+\node[draw,rounded corners](z){Think center $Z$};\node[draw,rounded corners,right=15mm of z](q){Service network $R$};
+\draw[->](z)--(q) node[midway,above]{$X$};
+\draw[->](q.south)--++(0,-.45)-|(z.south);
+\end{tikzpicture}
+\end{center}
+Little's law gives the mean populations at each center:
+\[
+ N_{think}=XZ,\qquad Q=XR.
+\]
+Their sum equals the constant customer population:
+\[
+ N=XZ+XR=X(Z+R).
+\]
+\end{frame}
+\begin{frame}{Interactive response-time law}
+\[
+ N=X(R+Z),\qquad Q=XR
+\]
+\begin{exampleblock}{File server}
+A 64-workstation population has mean think time 3 s and response 0.2 s.
+\[
+ X=\frac{64}{3+.2}=20\text{ requests/s},\qquad Q=20(.2)=4.
+\]
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Solve the interactive law for any variable}
+\[
+ N=X(R+Z),\qquad R=N/X-Z.
+\]
+For $N=30$, $X=6$/s and $Z=4$ s,
+\[
+ R=30/6-4=1\text{ s},\quad Q=6,\quad N_{think}=24.
+\]
+If the measured throughput were 8/s at the same think time and population, estimated $R=-.25$ s would be impossible. That indicates inconsistent inputs, boundaries or units.
+\end{frame}
+\begin{frame}{Closed system with a response target}
+A system has 32 active terminals, think time 2 s, and a response target .5 s.
+\[
+ X_{target}=\frac{32}{2+.5}=12.8\text{ transactions/s}.
+\]
+For every single server, capacity must be at least this throughput; in practice queueing requires spare capacity.
+If disk demand is .10 s/job, its capacity is 10/s, so the target is infeasible even before calculating waiting times.
+\end{frame}
+\begin{frame}{Paging and CPU examples}
+\begin{exampleblock}{Page faults}
+A paging disk has $U=.8$ and $S=.01$ s. It completes 80 operations/s. If the system completes 5 transactions/s, $V=80/5=16$ page faults per transaction.
+\end{exampleblock}
+\begin{exampleblock}{CPU}
+A CPU utilization of .75 with demand 3 s/job implies $X=.25$ jobs/s or 15 jobs/min.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Class-specific device demand}
+Class A completes 3 jobs/s with CPU demand .08 s and disk demand .10 s. Class B completes 2 jobs/s with CPU demand .20 s and disk demand .04 s.
+\[
+ U_{CPU}=3(.08)+2(.20)=.64,
+\quad U_{disk}=3(.10)+2(.04)=.38.
+\]
+If class B doubles to 4 jobs/s, CPU offered utilization becomes 1.04. Overload can be caused by a shift in workload mix even when each class behaves consistently.
+\end{frame}
+\begin{frame}{Multiple classes: a weighted mean}
+Suppose a server completes two classes of transactions with:
+\[
+ X_A=4\text{/s},\quad R_A=.5\text{ s},\qquad
+ X_B=1\text{/s},\quad R_B=2\text{ s}.
+\]
+\begin{tabular}{lrr}
+\toprule
+Class & Throughput & Mean population\\\midrule
+A&4&2\\ B&1&2\\ Total&5&4\\\bottomrule
+\end{tabular}
+\[
+ R=\frac{2+2}{5}=.8\text{ s}.
+\]
+\end{frame}
+\begin{frame}{Graduate population: sensitivity analysis}
+Assume 180 graduate students, 65 MS graduates per year and 10 PhD graduates per year.
+\[
+ N_{PhD}=180-65R_{MS},\qquad R_{PhD}=N_{PhD}/10.
+\]
+\begin{tabular}{rrr}\toprule
+Assumed MS years & Inferred PhD students & PhD years\\\midrule
+1.75&66.25&6.625\\
+2.00&50.00&5.000\\
+2.25&33.75&3.375\\\bottomrule
+\end{tabular}\par
+\vspace{2mm}
+The estimates are long-run average populations. The sensitivity is large enough that measuring MS residence time would improve the conclusion.
+\end{frame}
+\begin{frame}{Class-specific occupancy at a node}
+If the CPU sees class A at 8 visits/s with per-visit residence .03 s and class B at 5 visits/s with residence .08 s,
+\[
+ Q_{A,CPU}=8(.03)=.24,\quad Q_{B,CPU}=5(.08)=.40.
+\]
+Aggregate $Q_{CPU}=.64$, $X_{CPU}=13$/s and the mean per-visit response is $.64/13=.04923$ s.
+Do not use system throughput to find a node's average per-visit residence unless each transaction visits exactly once.
+\end{frame}
+\begin{frame}{Capacity sensitivity: compare upgrades}
+\begin{tabular}{lrrr}\toprule
+Design& $D_{CPU}$&$D_{disk}$&Bound (jobs/s)\\\midrule
+Baseline&.120&.150&6.667\\
+CPU upgrade&.060&.150&6.667\\
+Disk upgrade&.120&.075&8.333\\\bottomrule
+\end{tabular}\par\medskip
+The disk upgrade moves the bottleneck to the CPU. Homework 1 asks for latency and closed-network throughput as well as this bound. The best choice can depend on workload and design objective.
+\pyref{examples.lecture04_little}
+\end{frame}
+\begin{frame}{Capacity comparison: add open response time}
+For Poisson input 4 jobs/s and one visit per exponential service center,
+\[
+ R=\sum_k\frac{D_k}{1-4D_k}.
+\]
+Baseline residence is $.12/(1-.48)+.15/(1-.60)=.60577$ s.
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Design&Open response (s)&Capacity (jobs/s)\\\midrule
+Baseline&.60577&6.6667\\
+CPU upgrade&.45395&6.6667\\
+Disk upgrade&.33791&8.3333\\\bottomrule
+\end{tabular}
+\end{center}
+The disk upgrade is preferable for both open response and capacity in this example.
+\end{frame}
+\begin{frame}{Capacity comparison: closed response and throughput}
+For 16 clients with think time .8 s, the closed MVA result is
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Design&Throughput (jobs/s)&Response (s)\\\midrule
+Baseline&6.51108&1.65735\\
+CPU upgrade&6.66251&1.60150\\
+Disk upgrade&8.24332&1.14096\\\bottomrule
+\end{tabular}
+\end{center}
+Check baseline conservation: $6.51108(.8+1.65735)\approx16$.
+Disk improvement is again preferable at equal cost. More customers now queue at the CPU as the bottleneck moves.
+\pyref{examples.lecture04_little}
+\end{frame}
+\begin{frame}{Multiple customer classes}
+For class $c$, $N_c=X_cR_c$. Aggregate by arrival or completion throughput:
+\[
+ R=\frac{\sum_c X_cR_c}{\sum_c X_c}.
+\]
+\begin{exampleblock}{Graduate students}
+180 total students, 65 MS graduates/year, 10 PhD graduates/year. Assume MS residence of two years.
+\[
+ N_{MS}=130,\quad N_{PhD}=50,\quad R_{PhD}=5\text{ yr}.
+\]
+If MS residence changes by $\Delta$ years, inferred PhD population changes by $-65\Delta$.
+\end{exampleblock}
+\pyref{examples.lecture04_little}
+\end{frame}
+\end{document}

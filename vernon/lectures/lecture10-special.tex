@@ -1,0 +1,317 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{10. Special Distributions}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Compare exponential, Pareto, Weibull and geometric distributions.
+\item Distinguish ordinary probability from mass-weighted probability.
+\item Understand when moments exist and why heavy tails matter.
+\item Fit model parameters to observations and assess the fit graphically.
+\end{itemize}
+\end{frame}
+\begin{frame}{Exponential quantiles}
+For $X\sim\mathrm{Exp}(\lambda)$,
+\[
+ P(X\le r\Rmean[X])=1-e^{-r}.
+\]
+\begin{tabular}{rrrrr}\toprule
+$r$ & 0.5 & 1 & 2.3 & 3\\
+$P$ & 0.393 & 0.632 & 0.900 & 0.950\\\bottomrule
+\end{tabular}
+\end{frame}
+\begin{frame}{Which type of distribution should represent an input?}
+\begin{tabular}{p{.27\linewidth}p{.57\linewidth}}
+\toprule Distribution & Example workload use\\\midrule
+Exponential & Memoryless interarrival or service time\\
+Pareto & Heavy-tailed file size or job duration\\
+Weibull & Lifetime with time-varying hazard\\
+Geometric & Number of CPU visits before termination\\
+Zipf & Rank-ordered file popularity\\\bottomrule
+\end{tabular}\par\medskip
+Choose by workload properties and validation data. Parameters alone do not establish an adequate fit.
+\end{frame}
+\begin{frame}{What does a heavy tail look like in a log?}
+Suppose a file exceeds 1 MB. How surprising would it be if the file also exceeded 10 MB? Ask the same question starting at 10 MB and ending at 100 MB.
+\medskip
+
+For a Pareto tail $P(S>x)=(b/x)^\alpha$ with $x\ge b$,
+\[
+ P(S>10x\mid S>x)=\frac{(b/10x)^\alpha}{(b/x)^\alpha}=10^{-\alpha}.
+\]
+\begin{block}{Why compare multiples?}
+The starting size cancels. This gives a check on a proposed Pareto model. At high thresholds, report the number of surviving observations because a handful of files can change the estimate.
+\end{block}
+\end{frame}
+\begin{frame}{Pareto and the heavy tail}
+\begin{columns}
+\column{.50\textwidth}
+\[
+ F(x)=1-(k/x)^\alpha,\quad x\ge k
+\]
+For moment order $m$,
+\[
+ \Rmean[X^m]=\frac{\alpha k^m}{\alpha-m}\quad(\alpha>m).
+\]
+With $k=5,\alpha=4/3$, mean is 20 and second moment is infinite.
+\column{.47\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=4.7cm,xmode=log,ymode=log,xlabel={$x$},ylabel={$1-F(x)$},legend pos=south west,ymin=.0001,ymax=1]
+\addplot[HuskerRed,thick,domain=5:1000,samples=100]{(5/x)^(4/3)};\addlegendentry{Pareto}
+\addplot[Ink,dashed,domain=5:180,samples=100]{exp(-.05*x)};\addlegendentry{Exponential}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Derive the Pareto moments}
+For density $f(x)=\alpha k^\alpha x^{-\alpha-1}$ on $x\ge k$,
+\[
+ \Rmean[X^m]=\alpha k^\alpha\int_k^\infty x^{m-\alpha-1}\,dx.
+\]
+If $\alpha>m$, the integral converges and equals
+\[
+ \frac{\alpha k^m}{\alpha-m}.
+\]
+For $\alpha\le m$, the integral diverges. A Pareto law can have finite mean and infinite variance simultaneously.
+\end{frame}
+\begin{frame}{Pareto quantiles and tail sensitivity}
+Solve $F(x)=q$:
+\[
+ x_q=\frac{k}{(1-q)^{1/\alpha}}.
+\]
+For $k=10$, $\alpha=1.5$, median is $15.874$, and the 99th percentile is $215.443$.
+At threshold 100, the object tail is $10^{-1.5}=.03162$.
+A small change in shape at fixed minimum produces a substantial difference in tail probability and moments.
+\end{frame}
+\begin{frame}{Which files should a cache hold?}
+A trace contains 99 distinct 1 MB files and one 101 MB file, each transferred once. Pick a transfer uniformly. The largest file has probability $1/100$.
+\[
+ P(\text{random byte belongs to largest file})=\frac{101}{99+101}=.505.
+\]
+\begin{block}{What else would a cache designer need?}
+Even a file that consumes half the bandwidth yields no hits if it is never reused. Byte share identifies traffic volume. To estimate savings, we also need repeated accesses and available capacity.
+\end{block}
+\end{frame}
+\begin{frame}{Mass-weighted CDF}
+\[
+ F_m(y)=\frac{\int_0^y xf_X(x)\,dx}{\Rmean[X]}.
+\]
+For an exponential distribution, $F_m(y)=1-e^{-\lambda y}(1+\lambda y)$.
+For Pareto with $\alpha>1$, $F_m(y)=1-(k/y)^{\alpha-1}$ for $y\ge k$.
+\begin{block}{Meaning}
+The curve shows the fraction of total work or bytes accounted for by objects no larger than $y$.
+\end{block}
+\end{frame}
+\begin{frame}{Mass fraction versus object fraction}
+\begin{columns}
+\column{.48\textwidth}
+For an exponential distribution with mean 20, and Pareto $(5,4/3)$,
+\[
+ F_{m,E}(20)=1-2e^{-1}\approx.264
+\]
+\[
+ F_{m,P}(20)=1-(.25)^{1/3}\approx.370.
+\]
+At 1000 units, the Pareto tail still holds about 17.1\% of the total mass.
+\column{.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=.93\linewidth,height=4.5cm,xmode=log,xlabel={$x$},ylabel={$F_m(x)$},xmin=5,xmax=1000,ymin=0,ymax=1,legend pos=south east]
+\addplot[HuskerRed,thick,domain=5:1000,samples=120]{1-(5/x)^(1/3)};\addlegendentry{Pareto}
+\addplot[Ink,dashed,domain=5:1000,samples=120]{1-exp(-x/20)*(1+x/20)};\addlegendentry{Exponential}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Mass-weighted distribution: derive the Pareto case}
+With $\alpha>1$, expected object size is $\alpha k/(\alpha-1)$.
+\[
+ F_m(y)=\frac{\int_k^y \alpha k^\alpha x^{-\alpha}dx}
+ {\alpha k/(\alpha-1)}
+ =1-(k/y)^{\alpha-1}\quad(y\ge k).
+\]
+The complementary mass distribution at 1000 MB for $(k,\alpha)=(10,1.5)$ is .1 although only .001 of objects exceed that threshold.
+\end{frame}
+\begin{frame}{The tail can dominate a byte-limited resource}
+\begin{center}
+\begin{tabular}{rrr}\toprule
+File threshold (MB)&Fraction of files above&Fraction of bytes above\\\midrule
+20&.35355&.70711\\100&.03162&.31623\\1000&.00100&.10000\\\bottomrule
+\end{tabular}
+\end{center}
+A count-based cache or sampling scheme can understate the resource effect of rare large objects. Resource utilization depends on demand in bytes or service time, along with popularity and access rate.
+\end{frame}
+\begin{frame}{Weibull and fit comparison}
+\[
+ F(x)=1-\exp[-(x/\beta)^\alpha].
+\]
+The eTeach slide lists exponential rate .020, Pareto $(8.02,1.135)$ and Weibull scale 43.3, shape .816.
+\begin{itemize}
+\item The empirical trace was absent from the archive.
+\item Python generates the three analytic curves at the supplied parameters.
+\item Compare both body and tail when assessing a fit.
+\end{itemize}
+\pyref{examples.plot_data}
+\end{frame}
+
+\begin{frame}{Weibull shape and hazard rate}
+For scale $\beta$ and shape $\alpha$,
+\[
+ f(x)=\frac\alpha\beta(x/\beta)^{\alpha-1}e^{-(x/\beta)^\alpha},
+\quad h(x)=\frac{f(x)}{1-F(x)}
+ =\frac\alpha\beta(x/\beta)^{\alpha-1}.
+\]
+\begin{itemize}
+\item $\alpha<1$: decreasing hazard.
+\item $\alpha=1$: exponential with rate $1/\beta$.
+\item $\alpha>1$: increasing hazard.
+\end{itemize}
+\end{frame}
+\begin{frame}{Weibull parameter conventions}
+Two equivalent forms occur in the course notes and fitting programs:
+\[
+ F(x)=1-e^{-(x/\beta)^\alpha}
+     =1-e^{-\lambda x^\alpha},\quad \lambda=\beta^{-\alpha}.
+\]
+Here $\beta$ has units of time and $\lambda$ has units of time$^{-\alpha}$.
+For $\alpha=1$, scale is $1/\lambda$; for other shapes, taking scale as simply $1/\lambda$ is dimensionally incorrect.
+\end{frame}
+\begin{frame}{Distribution fitting with measured interarrival data}
+For positive observations with mean $m$ and variance $v$, the moment-based lognormal parameters are
+\[
+ \sigma^2=\ln(1+v/m^2),\qquad \mu=\ln m-\sigma^2/2.
+\]
+The exponential fit uses $\lambda=1/m$. For a Pareto tail,
+\[
+ \ln(1-F(x))=\alpha\ln k-\alpha\ln x.
+\]
+Fit a line to the positive CCDF values to estimate $\alpha$ and $k$.
+\par\vfill\scriptsize\texttt{python3 -m examples.fit\_cdfs data/samples.txt --mode cdffit}
+\end{frame}
+\begin{frame}{Empirical CCDF from sorted observations}
+For observations $(2,4,4,10)$,
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Threshold& 2&4&10\\\midrule
+$F_{emp}(x)$&.25&.75&1\\
+$1-F_{emp}(x)$&.75&.25&0\\\bottomrule
+\end{tabular}
+\end{center}
+The final zero is required for the empirical distribution. Exclude the zero point from logarithmic survival plots, where its logarithm is undefined.
+\end{frame}
+\begin{frame}{Gamma and lognormal as additional candidates}
+Gamma with shape $a$ and scale $b$:
+\[
+ \Rmean[X]=ab,\qquad\mathrm{Var}(X)=ab^2 .
+\]
+A lognormal has $\ln X\sim N(\mu,\sigma^2)$:
+\[
+ \Rmean[X]=e^{\mu+\sigma^2/2},\quad
+ \mathrm{Var}(X)=\Rmean[X]^2(e^{\sigma^2}-1).
+\]
+The Python fitting helper estimates gamma and Weibull via likelihood and lognormal via moment matching.
+\end{frame}
+\begin{frame}{Measure predictive fit on held-out data}
+After parameter estimation, use separate held-out observations to evaluate
+\[
+ D=\sup_x |F_{emp}(x)-F_{model}(x)|.
+\]
+Evaluate both sides of empirical CDF jumps because the empirical CDF is discontinuous.
+The Homework 2 synthetic dataset gives $D=.23527$ for exponential and $.19888$ for lognormal. Also inspect tail probabilities relevant to the resource model.
+\end{frame}
+\begin{frame}{How to evaluate the fitted distribution}
+\begin{enumerate}
+\item Collect observations within a stationary period.
+\item Sort the data; the empirical CCDF is the fraction strictly above $x$.
+\item Estimate parameters, then plot empirical and predicted curves.
+\item Use a log scale to inspect rare tail events, and compare the body as well.
+\end{enumerate}
+\begin{block}{Python lab}
+Run the fitting tutorial on the synthetic interarrival data. Compare the exponential, gamma, Weibull, lognormal and Pareto curves.
+\end{block}
+\par\vfill\scriptsize\texttt{python3 -m examples.fit\_cdfs data/samples.txt --mode tutorial}
+\end{frame}
+\begin{frame}{Fitting lab: the training quantities}
+Run the tutorial on all 500 synthetic interarrival observations (units ms).
+\[
+ m=19.97675\text{ ms},\quad v=5650.04775\text{ ms}^2
+\]
+using sample variance, which the tutorial mode uses.
+\[
+ \lambda=1/m=.0500582/\text{ms},\qquad
+ \sigma=\sqrt{\ln(1+v/m^2)}=1.648796,
+\]
+\[
+ \mu=\ln m-\sigma^2/2=1.635304.
+\]
+The library also fits the remaining candidate distributions from the same sample.
+\end{frame}
+\begin{frame}{Fitting lab: candidate parameters}
+\begin{center}
+\begin{tabular}{lll}\toprule
+Distribution&Parameter&Estimate\\\midrule
+Exponential&Rate (per ms)&.0500582\\
+Gamma&Shape, scale (ms)&.562266, 35.52903\\
+Weibull&Shape, scale (ms)&.674027, 12.77325\\
+Lognormal&log-location, log-shape&1.635304, 1.648796\\
+Pareto&Minimum (ms), shape&1.442401, .658792\\\bottomrule
+\end{tabular}
+\end{center}
+Gamma and Weibull use maximum likelihood, lognormal uses moment matching, and Pareto estimates come from positive log-survival points.
+The Pareto shape is below one, so interpreting it as an exact whole-body Pareto would imply infinite mean. Here it is only a candidate tail approximation.
+\end{frame}
+\begin{frame}{Fitting lab: compare actual survival estimates}
+\begin{center}
+\begin{tabular}{lrr}\toprule
+Model&$P(X>20)$&$P(X>100)$\\\midrule
+Empirical&.15200&.02000\\
+Exponential&.36745&.00670\\
+Gamma&.32643&.02144\\
+Weibull&.25850&.01826\\
+Lognormal&.20466&.03583\\
+Pareto&.17689&.06127\\\bottomrule
+\end{tabular}
+\end{center}
+At 20 ms, Pareto is nearest among these candidates. At 100 ms, gamma is closest. A single threshold does not determine optimal fit. Homework 2 makes a separate train/test split for a stronger comparison.
+\pyref{examples.lecture10_special}
+\end{frame}
+\begin{frame}{Derive the geometric expectation intuitively}
+Let $G$ be the number of independent attempts until the first success, probability $p$. One attempt is always made. With probability $1-p$, the remaining number of attempts has the same distribution.
+\[
+ \Rmean[G]=1+(1-p)\Rmean[G]\quad\Rightarrow\quad\Rmean[G]=1/p.
+\]
+For $p=.25$ and a mean service of .04 s per attempt, expected work is $4(.04)=.16$ s.
+\end{frame}
+\begin{frame}{Geometric and probability-generating function}
+For a success probability $p$ on each trial,
+\[
+ P(X=k)=p(1-p)^{k-1},\quad k\ge1.
+\]
+\[
+ G(z)=\Rmean[z^X]=\frac{pz}{1-(1-p)z},\quad |(1-p)z|<1.
+\]
+\[
+ \Rmean[X]=G'(1)=1/p,\quad \Rmean[X^2]=G''(1)+G'(1).
+\]
+For $p=.2$, the first two moments are 5 and 45.
+\pyref{examples.lecture10_special}
+\end{frame}
+
+\begin{frame}{Geometric moments from the generating function}
+Let $q=1-p$. Differentiate $G(z)=pz/(1-qz)$:
+\[
+ G'(z)=\frac{p}{(1-qz)^2},\quad
+ G''(z)=\frac{2pq}{(1-qz)^3}.
+\]
+Since $G''(1)=\Rmean[G(G-1)]$,
+\[
+ \Rmean[G^2]=\frac{2-p}{p^2},
+ \quad\mathrm{Var}(G)=\frac{1-p}{p^2}.
+\]
+For $p=.25$, mean 4, second moment 28, variance 12 and CV $.8660$.
+\end{frame}
+\end{document}

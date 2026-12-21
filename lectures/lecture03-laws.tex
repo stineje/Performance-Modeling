@@ -144,6 +144,34 @@ The limiting center is node 2.
 \]
 Require strictly less than this value for a stable open exponential-service queue.
 \end{frame}
+\begin{frame}{Who was John Little?}
+John D. C. Little was an operations researcher who studied how to make decisions with mathematical models. At MIT he also helped establish marketing science, studying decisions such as how to allocate advertising.
+\medskip
+
+In 1961 he published a proof of a queueing relationship. How much can we say about a queue without knowing exactly how customers arrive or who goes first?
+\begin{block}{Reading the original paper}
+Little wrote $L=\lambda W$. His $W$ is the entire time inside the chosen system. We use $R$ for that time and reserve $W$ for waiting.
+\par\scriptsize\href{https://doi.org/10.1287/opre.9.3.383}{Little, Operations Research (1961)} \quad
+\href{https://news.mit.edu/2024/institute-professor-emeritus-john-little-dies-1009}{MIT News, John Little (2024)}
+\end{block}
+\end{frame}
+\begin{frame}{How many job-seconds are in this picture?}
+\begin{center}
+\begin{tikzpicture}[x=1.35cm,y=.55cm]
+\draw[step=1,gray!35] (0,0) grid (6,3);
+\foreach \a/\b/\y/\job in {0/2/2/A,1/4/1/B,5/6/0/C}{
+\fill[HuskerRed!75] (\a,\y+.1) rectangle (\b,\y+.9);
+\node[left] at (0,\y+.5) {\job};}
+\foreach \t in {0,...,6} \node[below] at (\t,0) {\t};
+\node[right] at (6,0) {s};
+\end{tikzpicture}
+\end{center}
+Read across the rows. A stays 2 s, B stays 3 s and C stays 1 s.
+Read down the columns. Each second contains $1,2,1,1,0,1$ jobs.
+\begin{block}{Each occupied square counts once either way}
+Six job-seconds divided by 6 s gives one job on average. The three jobs average 2 s each. At $3/6$ jobs/s, their product is $(3/6)(2)=1$ job.
+\end{block}
+\end{frame}
 \begin{frame}{Little's law}
 \[
  N=XR
@@ -182,6 +210,29 @@ For arbitrary observation windows, occupancy is determined by clipped job reside
  \frac1T\int_0^T N(t)dt = \frac{1}{T}\sum_i R_i^{within}.
 \]
 In the long run, under stable flow and finite averages, the incomplete jobs' boundary contribution vanishes relative to $T$. The familiar identity $N=XR$ results.
+\end{frame}
+\begin{frame}{Why does the service order drop out?}
+Two jobs arrive together. One needs 1 s and one needs 3 s. A single server works continuously for 4 s.
+\begin{center}
+\begin{tabular}{lccc}\toprule
+Order & Response times & Mean $R$ & Mean $N$\\\midrule
+Short first & 1 s, 4 s & 2.5 s & $5/4$\\
+Long first & 3 s, 4 s & 3.5 s & $7/4$\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{block}{The policy matters even when the identity holds}
+Both schedules complete $2/4$ jobs/s. Running the long job first adds two job-seconds of occupancy. Little's law connects the new averages but cannot tell us which schedule was used.
+\end{block}
+\end{frame}
+\begin{frame}{What if we stop the clock at 3 seconds?}
+Return to the three red bars. A ran from 0 to 2. B entered at 1 and is still present at 3. C has yet to arrive.
+\[
+ \text{Observed occupancy}=\frac{2+2}{3}=\frac43.
+\]
+The completion log contains only A. Using that log gives $X R=(1/3)(2)=2/3$.
+\begin{block}{Find the missing area}
+B contributed two seconds before the cutoff. Count that overlap for a finite trace. For the steady-state law we need consistent long-run averages and negligible boundary effects. The bar argument illustrates the accounting behind Little's theorem.
+\end{block}
 \end{frame}
 \begin{frame}{Infer a missing measure}
 A storage subsystem completes 400 requests/s and has average response 25 ms.

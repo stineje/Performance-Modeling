@@ -1,0 +1,322 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{1. Computer System Modeling}
+\subtitle{Performance, insight, and design decisions}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Define the boundary, inputs, outputs and assumptions of a performance model.
+\item Distinguish analytic prediction, simulation and measurement.
+\item Relate resource utilization and contention to design decisions.
+\item Validate a model using a numerical example and a conservation check.
+\end{itemize}
+\end{frame}
+\begin{frame}{Why build a model before buying hardware?}
+A team can afford either a faster processor or a second disk. A benchmark tells us how fast today's machine runs. How can we ask what would happen on a machine we do not yet own?
+\medskip
+
+Start with a request that spends 8 ms computing and 2 ms reading data, in sequence. Assume no waiting.
+\begin{block}{Make a prediction that someone can test}
+Doubling CPU speed gives $4+2=6$ ms. A second disk leaves the single read at 2 ms. If many requests compete for the disk, what did our model leave out?
+\end{block}
+\end{frame}
+\begin{frame}{The same machine under a different load}
+Keep the 8 ms CPU and 2 ms disk. Suppose independent requests arrive at 100 per second. Each second they demand
+\[
+ 100(0.008)=0.8\text{ CPU seconds},\qquad
+ 100(0.002)=0.2\text{ disk seconds}.
+\]
+At 150 requests/s the CPU would owe 1.2 seconds of work every second.
+\begin{block}{Where does the extra work go?}
+With one CPU and no drops, unfinished work accumulates. The 10 ms estimate still describes the work per request. Predicting elapsed time now requires a model of waiting.
+\end{block}
+\end{frame}
+\begin{frame}{A workflow for performance engineering}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=4mm,
+ every node/.style={draw,rounded corners,align=center,font=\small,minimum height=10mm}]
+\node(a){Define\\question};\node[right=of a](b){Collect\\measurements};
+\node[right=of b](c){Build\\model};\node[right=of c](d){Validate};
+\node[right=of d](e){Evaluate\\designs};
+\draw[->](a)--(b);\draw[->](b)--(c);\draw[->](c)--(d);\draw[->](d)--(e);
+\draw[->](d.south)--++(0,-.35)-|(b.south);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item Specify what must be predicted before selecting the level of detail.
+\item Record workload, hardware and scheduling assumptions.
+\item Investigate disagreements and re-evaluate after changes.
+\end{itemize}
+\end{frame}
+\begin{frame}{Performance depends on the chosen metric}
+For a batch workload, completion rate and total makespan may dominate. An interactive workload is sensitive to response time and high-percentile latency.
+\[
+ X=\frac{\text{completed jobs}}{\text{elapsed time}},\qquad
+ \bar R=\frac{1}{n}\sum_i(d_i-a_i).
+\]
+A high completion rate is compatible with a long response when many jobs overlap. Record the units, workload, observation interval, and measurement boundary for each reported result.
+\end{frame}
+\begin{frame}{A model at three levels of abstraction}
+\begin{tabular}{p{.23\linewidth}p{.60\linewidth}}
+\toprule Level & Typical inputs and outputs\\\midrule
+Analytic & Service demands and routing; predicted resource load or response\\
+Discrete event & Individual arrivals and service events; distributions of waiting times\\
+Cycle-level & Instructions, cache events, dependencies; cycles and IPC\\\bottomrule
+\end{tabular}\par\medskip
+For a throughput bound, demand estimates may suffice. For packet delay percentiles, an event model may be necessary.
+\end{frame}
+\begin{frame}{Distinguish a workload from a system parameter}
+\begin{itemize}
+\item Workload parameters include arrival rate, requested data size, and mix of transaction classes.
+\item System parameters include service rate, number of resources, and buffering capacity.
+\item Scheduling and routing determine which resources a job visits and in what order.
+\end{itemize}
+\begin{exampleblock}{CPU example}
+An instruction count of 100 million, throughput 2 instructions/cycle, and 1 GHz clock imply $0.05$ s in the simplified execution model. Changing clock speed affects time even when IPC remains constant.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{What a model should tell us}
+\begin{itemize}
+\item Which resource limits performance, and why?
+\item Which design choices deserve detailed evaluation?
+\item How sensitive are results to workload and system parameters?
+\item Do measurements agree with basic conservation laws?
+\end{itemize}
+\begin{block}{Method}
+Identify the relevant system boundary, collect inputs, model, validate against measurements, and revisit the design.
+\end{block}
+\end{frame}
+\begin{frame}{Example 1: a multiprocessor semaphore}
+\begin{columns}[T]
+\column{.55\textwidth}
+Each processor repeatedly executes noncritical work, waits for the lock, and holds the lock.
+\[
+ PP=n\frac{t+h}{t+w+h}
+\]
+\begin{itemize}
+\item $n$: processors; $t$: noncritical time.
+\item $h$: holding time; $w$: waiting time.
+\end{itemize}
+\column{.40\textwidth}
+\begin{tikzpicture}[node distance=7mm,>=Stealth]
+\node[draw,rounded corners](a){Noncritical $t$};
+\node[draw,rounded corners,below=of a](b){Wait $w$};
+\node[draw,rounded corners,below=of b](c){Hold $h$};
+\draw[->](a)--(b); \draw[->](b)--(c);
+\draw[->](c.east) -- ++(.4,0) |- (a.east);
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Semaphore: interpreting discrepancies}
+\begin{tabular}{lr}\toprule
+Eight processors & Mean wait \\ \midrule
+Initial measurement & $177\,\mu\mathrm{s}$ \\
+Analytic prediction & $104\,\mu\mathrm{s}$ \\ \bottomrule
+\end{tabular}\par
+\vspace{3mm}
+\begin{itemize}
+\item The original case found an OS implementation bug.
+\item After correcting the implementation, measured and modeled wait agreed.
+\item Effective processing power was approximately 7.5 processors.
+\end{itemize}
+\pyref{examples.lecture01_intro}
+\end{frame}
+\begin{frame}{Semaphore example: quantify the improvement}
+Let $u=t+h$ denote useful execution time per processor cycle.
+\[
+ 7.5=8\frac{u}{u+104}\quad\Rightarrow\quad u=1560\,\mu\mathrm{s}.
+\]
+The original measured wait gives
+\[
+ PP_{\mathrm{initial}}=8\frac{1560}{1560+177}=7.18.
+\]
+After the fix, effective processing power rises to 7.5. The inference uses rounded values from the notes.
+\begin{block}{Design question}
+For 16 processors, what happens to contention if the semaphore hold time remains constant?
+\end{block}
+\end{frame}
+\begin{frame}{Semaphore sensitivity: a closed repair model}
+Treat processors as a fixed circulating population with noncritical delay $t$ and exponential holding time $h$. This requires a service distribution assumption.
+\[
+ R(n)=h[1+Q(n-1)],\quad
+ X(n)=\frac{n}{t+R(n)},\quad Q(n)=X(n)R(n).
+\]
+The mean wait is $w=R-h$ and effective processors are $PP=X(t+h)$. For the illustrative $h=100$, $t=1460\,\mu$s:
+\begin{center}
+\begin{tabular}{rrr}\toprule
+Processors & Mean wait ($\mu$s)& Effective processors\\\midrule
+8&66.35&7.67\\16&284.25&13.53\\\bottomrule
+\end{tabular}
+\end{center}
+\end{frame}
+\begin{frame}{Estimate where scaling stops}
+For a serialized resource visited once per cycle, $X\le1/h$.
+Thus $PP=X(t+h)\le(t+h)/h$ and $PP\le n$.
+\[
+ PP\le\min\{n,(t+h)/h\}.
+\]
+In the illustrative example, $(t+h)/h=15.6$. It explains why additional processors eventually add contention instead of proportional throughput.
+\begin{block}{Design alternatives}
+Reduce critical-section work, split independent locks, or change scheduling.
+\end{block}
+\end{frame}
+\begin{frame}{Example 2: memory-system design}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=8mm]
+\node[draw](p){Processors and caches};
+\node[draw,right=of p](n){Interconnection};
+\node[draw,right=of n](m){Shared memories};
+\draw[<->](p)--(n);\draw[<->](n)--(m);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+\item Questions include memory-module count, path length and request buffering.
+\item IPC can depend on cache-miss frequency, remote references and overlap of outstanding requests.
+\item The historical study compared analytic and cycle-level simulation results.
+\end{itemize}
+\footnotesize The original benchmark data are absent from the archive.
+\end{frame}
+\begin{frame}{Architecture example: estimate IPC}
+Assume an illustrative ideal base CPI of 0.5, a cache-miss rate of 0.02 per instruction, and a 50-cycle effective miss penalty.
+\[
+ CPI=0.5+0.02(50)=1.5,\qquad IPC=1/CPI\approx0.67.
+\]
+If overlap reduces the effective penalty to 20 cycles,
+\[
+ CPI=0.5+0.02(20)=0.9,\qquad IPC\approx1.11.
+\]
+The historical memory-system measurements are unavailable. These values demonstrate a simplified sensitivity calculation.
+\end{frame}
+\begin{frame}{Memory bandwidth can limit IPC}
+Suppose 8 processors each issue 1 billion instructions/s and each instruction causes an average of .02 memory transactions. Each transaction transfers 64 bytes.
+\[
+ B=8(10^9)(.02)(64)=10.24\text{ GB/s}.
+\]
+A shared memory link sustaining 8 GB/s limits aggregate instruction rate to
+\[
+ \frac{8\times10^9}{.02(64)}=6.25\times10^9\text{ instructions/s}.
+\]
+This is an illustrative bandwidth bound. Cache miss overlap, writebacks and traffic shape affect more detailed predictions.
+\end{frame}
+\begin{frame}{Example 3: scalable media streaming}
+\begin{columns}
+\column{.5\textwidth}
+For normalized demand $N$, unicast uses bandwidth proportional to $N$.
+\[
+ B\approx1.63\ln(N/1.63)
+\]
+The logarithmic expression illustrates a target bound at sufficiently large $N$.
+\column{.48\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.5cm,xmode=log, xlabel={$N$},ylabel={$B$},xmin=10,xmax=1000,legend pos=north west]
+\addplot[HuskerRed,thick,domain=10:1000,samples=70]{1.63*ln(x/1.63)};
+\addlegendentry{Analytic bound}
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Modeling example: bandwidth sensitivity}
+\begin{tabular}{rrr}
+\toprule
+Normalized requests $N$ & Unicast $N$ & $1.63\ln(N/1.63)$\\
+\midrule
+10 & 10 & 2.96\\
+100 & 100 & 6.71\\
+1000 & 1000 & 10.46\\
+\bottomrule
+\end{tabular}\par
+\vspace{3mm}
+\begin{itemize}
+\item For large demand, the logarithmic target grows much more slowly than unicast.
+\item The model indicates the potential benefit of sharing streams.
+\item A practical protocol still needs scheduling and buffer constraints evaluated.
+\end{itemize}
+\end{frame}
+\begin{frame}{Vegas bulk-flow approximation}
+For the historical model with loss probability $p$ and RTT $R$,
+\[
+ W_0=\min\left(\frac{\alpha+\beta}{2}\frac{R}{R-R_{\min}},W_{\max}\right),
+\]
+\[
+ T=\frac{(1-p)/p+W_0}{R\left[(1-p)/(pW_0)+W_0/32+9/8\right]}.
+\]
+The predicted sending rate is useful when choosing a TCP-friendly rate for a media flow.
+\end{frame}
+\begin{frame}{Independent checks for model validation}
+Consider a model with simultaneous mean throughput 10 jobs/s, mean response .8 s, and observed mean occupancy 5 jobs. Little's law predicts
+\[
+ N=XR=10(.8)=8.
+\]
+Disagreement suggests a boundary, timing, or counting problem. Check each measure independently; a simulation that prints internally consistent quantities can still share a common modeling error.
+\end{frame}
+\begin{frame}{Calibration and validation are different experiments}
+Use one measured workload to estimate parameters. Hold those parameters fixed while predicting a different workload or configuration.
+\begin{itemize}
+\item Compare absolute and relative errors for means and tail metrics.
+\item Inspect whether errors grow at high load or at resource transitions.
+\item Record both experimental and model uncertainty.
+\end{itemize}
+\begin{exampleblock}{In-class task}
+A model predicts 0.22 s when measured response is 0.20 s. Relative error is 10\%. What additional observations would establish whether a model update is justified?
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Calibration exercise: worked answer}
+The reported difference is $.22-.20=.02$ s, or 10\% relative to measured response.
+\begin{enumerate}
+\item Verify identical job class, system boundary and measurement interval.
+\item Repeat the measurements and estimate their variability. For example, a 95\% interval of $.195$--$.205$ s would suggest a meaningful discrepancy if the model prediction is reasonably precise.
+\item Compare intermediate measures such as utilization, visit counts and waiting times. A mismatch helps locate the incorrect model input or assumption.
+\end{enumerate}
+The model should also be checked on an independent configuration after any calibration.
+\end{frame}
+\begin{frame}{Validation exercise}
+A simulator predicts 180 completions in 10 s; measurement gives 200.
+\[
+ X_{sim}=18,\quad X_{obs}=20\text{ jobs/s},\quad
+ \frac{|18-20|}{20}=10\%.
+\]
+\begin{itemize}
+\item Check whether the workload and observation windows match.
+\item Check completion counters and whether requests are unfinished.
+\item Identify assumptions about service times, queues and routing.
+\end{itemize}
+\pyref{examples.lecture01_intro}
+\end{frame}
+\begin{frame}{Example 4: transport throughput}
+\begin{itemize}
+\item Bulk-transfer behavior depends on loss, RTT, and window management.
+\item A simple formula can estimate throughput and guide rate control.
+\item Validate models over relevant workloads and operating regimes.
+\end{itemize}
+\begin{exampleblock}{Next question}
+If the simulator and analytic result disagree, which model assumptions or measurement methods would you investigate?
+\end{exampleblock}
+\pyref{examples.lecture01_intro}
+\end{frame}
+\begin{frame}{Transport validation: a worked diagnostic}
+Suppose two runs use the same nominal packet loss .01, but measured RTT is .08 s and modeled RTT is .04 s. With timeout .4 s, $b=2$, and window cap 64, the Reno approximation predicts
+\[
+ B(.08)=97.27,\qquad B(.04)=176.64\ \text{packets/s}.
+\]
+The discrepancy can be explained by an inconsistent delay input before changing the loss model.
+A further check would measure timeout duration, delivered packet count, and retransmissions at the same observation boundary.
+\end{frame}
+\begin{frame}{Complete Python example and expected output}
+Run from the course repository root:
+\par\medskip\texttt{python3 -m examples.lecture01\_intro}
+\vspace{2mm}
+\begin{tabular}{lr}\toprule
+Illustrative calculation&Result\\\midrule
+CPU time, 100 million instructions&.050 s\\
+Effective processors at 16&13.534\\
+Memory bandwidth&10.24 GB/s\\
+IPC with reduced miss penalty&1.111\\\bottomrule
+\end{tabular}
+\end{frame}
+\end{document}

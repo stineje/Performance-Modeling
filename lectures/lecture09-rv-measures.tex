@@ -61,6 +61,26 @@ Let $f(x)=cx$ for $0\le x\le4$ and zero elsewhere.
 \]
 The probability of falling between 1 and 3 is $(9-1)/16=.5$. This model appears in Homework 2.
 \end{frame}
+\begin{frame}{Why introduce a density?}
+A timer rounds to the nearest millisecond. A displayed 5 ms may represent any value from 4.5 to just under 5.5 ms. A finer timer narrows that interval.
+\medskip
+
+Suppose latency is uniform from 0 to 10 ms. A 1 ms bin inside that range contains 10\% of readings. A 0.1 ms bin contains 1\%.
+\begin{block}{What stays the same as bins shrink?}
+Divide each probability by its bin width. Both give $0.1$ per ms. A density records this local concentration. Multiplying by width recovers probability when the density is constant.
+\end{block}
+\end{frame}
+\begin{frame}{Why should a scheduler care about the second moment?}
+Compare two repeating service sequences, with no idle gaps. Both average 5 ms per job. Observe at a uniformly random time.
+\begin{itemize}
+\item With 5 ms and 5 ms jobs, mean remaining service is 2.5 ms.
+\item With 1 ms and 9 ms jobs, the longer job occupies nine tenths of the cycle. Mean remaining service is
+$(.1)(.5)+(.9)(4.5)=4.1$ ms.
+\end{itemize}
+\begin{block}{Why a square appears}
+A job of length $s$ is sampled in proportion to $s$. Once sampled, it has $s/2$ left on average. Their product contributes $s^2/2$ to the accumulated residual time.
+\end{block}
+\end{frame}
 \begin{frame}{General moments use the same expectation rule}
 For a function $g$, $\Rmean[g(X)]=\int g(x)f(x)dx$ when $X$ is continuous and the integral exists.
 For the preceding triangular density:

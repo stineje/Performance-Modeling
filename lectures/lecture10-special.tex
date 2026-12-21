@@ -36,6 +36,18 @@ Zipf & Rank-ordered file popularity\\\bottomrule
 \end{tabular}\par\medskip
 Choose by workload properties and validation data. Parameters alone do not establish an adequate fit.
 \end{frame}
+\begin{frame}{What does a heavy tail look like in a log?}
+Suppose a file exceeds 1 MB. How surprising would it be if the file also exceeded 10 MB? Ask the same question starting at 10 MB and ending at 100 MB.
+\medskip
+
+For a Pareto tail $P(S>x)=(b/x)^\alpha$ with $x\ge b$,
+\[
+ P(S>10x\mid S>x)=\frac{(b/10x)^\alpha}{(b/x)^\alpha}=10^{-\alpha}.
+\]
+\begin{block}{Why compare multiples?}
+The starting size cancels. This gives a check on a proposed Pareto model. At high thresholds, report the number of surviving observations because a handful of files can change the estimate.
+\end{block}
+\end{frame}
 \begin{frame}{Pareto and the heavy tail}
 \begin{columns}
 \column{.50\textwidth}
@@ -75,6 +87,15 @@ Solve $F(x)=q$:
 For $k=10$, $\alpha=1.5$, median is $15.874$, and the 99th percentile is $215.443$.
 At threshold 100, the object tail is $10^{-1.5}=.03162$.
 A small change in shape at fixed minimum produces a substantial difference in tail probability and moments.
+\end{frame}
+\begin{frame}{Which files should a cache hold?}
+A trace contains 99 distinct 1 MB files and one 101 MB file, each transferred once. Pick a transfer uniformly. The largest file has probability $1/100$.
+\[
+ P(\text{random byte belongs to largest file})=\frac{101}{99+101}=.505.
+\]
+\begin{block}{What else would a cache designer need?}
+Even a file that consumes half the bandwidth yields no hits if it is never reused. Byte share identifies traffic volume. To estimate savings, we also need repeated accesses and available capacity.
+\end{block}
 \end{frame}
 \begin{frame}{Mass-weighted CDF}
 \[

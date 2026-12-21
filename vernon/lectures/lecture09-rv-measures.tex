@@ -1,0 +1,279 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{9. Distributions and Measures}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Integrate a probability density to find an interval probability.
+\item Derive first and second moments of a continuous random variable.
+\item Interpret variance and coefficient of variation.
+\item Use a Laplace transform to calculate moments.
+\end{itemize}
+\end{frame}
+\begin{frame}{Density and probability}
+For a continuous random variable,
+\[
+ f_X(x)=\frac{dF_X(x)}{dx},\qquad P(a\le X\le b)=\int_a^b f_X(x)\,dx.
+\]
+A valid density is nonnegative and integrates to one.
+\begin{exampleblock}{Uniform from 30 to 90}
+$f(x)=1/60$ on the interval and zero elsewhere. Probability of $30\le X\le60$ is $30/60=.5$.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{A density is a rate of accumulated probability}
+For small $\Delta x$,
+\[
+ P(x<X\le x+\Delta x)=F(x+\Delta x)-F(x)
+ \approx f(x)\Delta x.
+\]
+If $x$ is measured in seconds, density is per second. Probability is dimensionless. A density may exceed one at a point, provided its total integral is one.
+\begin{block}{Example}
+A uniform density on a .1-second interval has height 10/s and integrates to one.
+\end{block}
+\end{frame}
+\begin{frame}{Validity check for probability densities}
+For $f(x)=2x$ on $0\le x\le.5$, the total area is
+\[
+ \int_{0}^{.5}2x\,dx=.25.
+\]
+This density would need normalization.
+For $g(x)=e^{-4x}+1.5e^{-2x}$ when $x\ge0$:
+\[
+ \int_0^\infty g(x)\,dx=\frac14+\frac{1.5}{2}=1.
+\]
+Since $g(x)\ge0$, this is a valid density.
+\pyref{solutions.assignment05}
+\end{frame}
+\begin{frame}{Find a normalization constant}
+Let $f(x)=cx$ for $0\le x\le4$ and zero elsewhere.
+\[
+ 1=\int_0^4cx\,dx=8c\quad\Rightarrow\quad c=1/8.
+\]
+\[
+ F(x)=\begin{cases}
+ 0&x<0\\x^2/16&0\le x\le4\\1&x>4.
+ \end{cases}
+\]
+The probability of falling between 1 and 3 is $(9-1)/16=.5$. This model appears in Homework 2.
+\end{frame}
+\begin{frame}{Why introduce a density?}
+A timer rounds to the nearest millisecond. A displayed 5 ms may represent any value from 4.5 to just under 5.5 ms. A finer timer narrows that interval.
+\medskip
+
+Suppose latency is uniform from 0 to 10 ms. A 1 ms bin inside that range contains 10\% of readings. A 0.1 ms bin contains 1\%.
+\begin{block}{What stays the same as bins shrink?}
+Divide each probability by its bin width. Both give $0.1$ per ms. A density records this local concentration. Multiplying by width recovers probability when the density is constant.
+\end{block}
+\end{frame}
+\begin{frame}{Why should a scheduler care about the second moment?}
+Compare two repeating service sequences, with no idle gaps. Both average 5 ms per job. Observe at a uniformly random time.
+\begin{itemize}
+\item With 5 ms and 5 ms jobs, mean remaining service is 2.5 ms.
+\item With 1 ms and 9 ms jobs, the longer job occupies nine tenths of the cycle. Mean remaining service is
+$(.1)(.5)+(.9)(4.5)=4.1$ ms.
+\end{itemize}
+\begin{block}{Why a square appears}
+A job of length $s$ is sampled in proportion to $s$. Once sampled, it has $s/2$ left on average. Their product contributes $s^2/2$ to the accumulated residual time.
+\end{block}
+\end{frame}
+\begin{frame}{General moments use the same expectation rule}
+For a function $g$, $\Rmean[g(X)]=\int g(x)f(x)dx$ when $X$ is continuous and the integral exists.
+For the preceding triangular density:
+\[
+ \Rmean[X]=\int_0^4 x(x/8)dx=8/3,
+\quad \Rmean[X^2]=\int_0^4 x^2(x/8)dx=8.
+\]
+Then $\sigma^2=8/9$ and $CV=\sqrt{8/9}/(8/3)=.3536$.
+\end{frame}
+\begin{frame}{Exponential density and moments}
+\[
+ f_X(x)=\lambda e^{-\lambda x},\quad x\ge0
+\]
+\[
+ \Rmean[X]=\frac1\lambda,\qquad\Rmean[X^2]=\frac2{\lambda^2}.
+\]
+For $\lambda=.05$, mean is 20 and second moment is 800.
+\[
+ \sigma_X^2=\Rmean[X^2]-\Rmean[X]^2=400.
+\]
+Coefficient of variation $C_X=\sigma_X/\Rmean[X]=1$.
+\end{frame}
+\begin{frame}{Derive the exponential mean}
+Integration by parts gives
+\[
+ \Rmean[X]=\int_0^\infty x\lambda e^{-\lambda x}\,dx
+ =[-xe^{-\lambda x}]_0^\infty+\int_0^\infty e^{-\lambda x}\,dx
+ =\frac1\lambda.
+\]
+Similarly,
+\[
+ \Rmean[X^2]=2\int_0^\infty xe^{-\lambda x}\,dx
+ =\frac2{\lambda^2}.
+\]
+Hence exponential standard deviation equals its mean.
+\end{frame}
+\begin{frame}{Conditional survival}
+For exponential $X$, the probability of surviving at least another $t$ after surviving $x$ is
+\[
+ P(X>x+t\mid X>x)=\frac{e^{-\lambda(x+t)}}{e^{-\lambda x}}=e^{-\lambda t}.
+\]
+The residual lifetime is distributed like the original lifetime.
+\begin{exampleblock}{Interpretation}
+With exponential service times, the expected remaining service time stays equal to $1/\lambda$.
+\end{exampleblock}
+\end{frame}
+\begin{frame}{Derive variance and units}
+By expanding the squared deviation around the mean $\mu=\Rmean[X]$,
+\[
+ \Rmean[(X-\mu)^2]=\Rmean[X^2]-2\mu\Rmean[X]+\mu^2
+                   =\Rmean[X^2]-\mu^2.
+\]
+Variance for service time in seconds is measured in s$^2$, standard deviation in seconds, and CV has no units. Scaling service by $a>0$ multiplies mean by $a$, variance by $a^2$, and leaves CV unchanged.
+\end{frame}
+\begin{frame}{Memorylessness: a numerical interpretation}
+With rate .2/s and elapsed time 5 s, compute the chance that a service will last beyond another 3 s.
+\[
+ \frac{P(X>8)}{P(X>5)}=
+ \frac{e^{-1.6}}{e^{-1}}=e^{-.6}=.548812.
+\]
+The conditional model for the remaining time is exponential with mean 5 s. The elapsed service time does not reveal progress for this distribution.
+\end{frame}
+\begin{frame}{Variance measures relative spread}
+\begin{columns}[T]
+\column{.48\textwidth}
+A deterministic service time of 20 s has mean 20, variance 0 and $C=0$.
+\column{.48\textwidth}
+An exponential service time with mean 20 s has variance 400 and $C=1$.
+\end{columns}
+\vspace{5mm}
+Both service-time models have the same demand. Their queueing delays can differ because service-time variability changes the work remaining at arrival.
+\begin{alertblock}{Question}
+Why do mean service time and utilization alone fail to determine general FCFS queue response?
+\end{alertblock}
+\end{frame}
+\begin{frame}{Why variability changes FCFS delay: solution}
+For Poisson arrivals to a stable FCFS single server with independent service times and finite second moment, the mean residual work in the job currently in service is $\lambda\Rmean[S^2]/2$, including idle instants.
+An arriving job also encounters the mean waiting population $q=\lambda W$, whose mean service demand is $q\bar S$.
+\[
+ W=\lambda\Rmean[S^2]/2+\lambda W\bar S
+ \quad\Rightarrow\quad
+ W=\frac{\lambda\Rmean[S^2]}{2(1-\lambda\bar S)}.
+\]
+The mean residual-work term follows by integrating a service's remaining work over its duration: $\int_0^s(s-t)dt=s^2/2$.
+\end{frame}
+\begin{frame}{Variability example: identical mean and utilization}
+With $\lambda=5$/s and $\bar S=.1$ s, all cases have utilization .5. Since $\Rmean[S^2]=\bar S^2(1+C_S^2)$,
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Service-time CV&Second moment (s$^2$)&$W$ (s)&$R$ (s)\\\midrule
+0&.01&.05&.15\\
+1&.02&.10&.20\\
+2&.05&.25&.35\\\bottomrule
+\end{tabular}
+\end{center}
+Greater variability increases the expected remaining service, so two queues with the same utilization and mean service need not have the same mean response.
+\pyref{examples.lecture09_measures}
+\end{frame}
+\begin{frame}{Laplace transform}
+\[
+ X^*(s)=\Rmean[e^{-sX}]=\int_0^\infty e^{-sx}f_X(x)\,dx
+\]
+For an exponential distribution:
+\[
+ X^*(s)=\frac{\lambda}{\lambda+s}.
+\]
+Moments follow from derivatives:
+\[
+ \Rmean[X^k]=(-1)^k\left.\frac{d^kX^*(s)}{ds^k}\right|_{s=0}.
+\]
+\end{frame}
+\begin{frame}{Transforms of independent sums}
+For independent nonnegative $X,Y$,
+\[
+ (X+Y)^*(s)=\Rmean[e^{-sX}e^{-sY}]
+          =X^*(s)Y^*(s).
+\]
+If $X$ and $Y$ are exponential with common rate $\lambda$, the sum has transform $(\lambda/(s+\lambda))^2$.
+\[
+ \Rmean[X+Y]=2/\lambda,\quad\mathrm{Var}(X+Y)=2/\lambda^2.
+\]
+The product factorization requires independence; it illustrates why a transform can simplify convolution.
+\end{frame}
+\begin{frame}{Laplace moments: differentiation}
+For exponential $X$,
+\[
+ X^*(s)=\frac{\lambda}{\lambda+s}.
+\]
+\[
+ -X^{*\prime}(0)=
+ \left.\frac{\lambda}{(\lambda+s)^2}\right|_0=\frac1\lambda,
+\]
+\[
+ X^{*\prime\prime}(0)=
+ \left.\frac{2\lambda}{(\lambda+s)^3}\right|_0=\frac2{\lambda^2}.
+\]
+The signs alternate because each derivative introduces a factor $-X$.
+\end{frame}
+\begin{frame}{Numerical example: sample statistics}
+For observations 1, 2, 4 and 5:
+\[
+ \bar x=3,\quad \overline{x^2}=\frac{1+4+16+25}{4}=11.5,
+\]
+\[
+ \hat\sigma^2=11.5-9=2.5,\qquad
+ CV=\sqrt{2.5}/3=.5270.
+\]
+The variance estimate with divisor $n-1$ is $10/3$. Follow the specified convention in each exercise and report it alongside the result.
+\end{frame}
+\begin{frame}{Random samples and estimation uncertainty}
+For independent samples with finite variance, the variance of the sample mean is $\sigma^2/n$.
+\[
+ SE(\bar X)=\sigma/\sqrt n.
+\]
+For exponential rate .2/s, $\sigma=5$ s. At $n=10,1000,100000$, standard errors are 1.581, .1581, and .01581 s.
+A queueing trace has correlated waiting times, so this independent-sample formula cannot be applied directly to individual waiting-time observations.
+\end{frame}
+\begin{frame}{Reproducible inverse-transform experiment}
+The seed is held fixed independently for each run. With exponential rate .2/s and seed 4233, the Homework 2 solution gives
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+Samples&Mean&Population variance&CV\\\midrule
+10&9.9043&78.8072&.8963\\
+1000&5.0802&26.1226&1.0061\\
+100000&5.0053&24.9203&.9973\\\bottomrule
+\end{tabular}
+\end{center}
+The theoretical target is $(5,25,1)$. The short run illustrates sample variability.
+\pyref{solutions.homework02}
+\end{frame}
+\begin{frame}{Estimate moments from samples}
+For $m$ observations,
+\[
+ \bar x=\frac1m\sum_i x_i,\qquad
+ \hat\sigma^2=\frac1m\sum_i x_i^2-\bar x^2.
+\]
+The Python assignment uses this population-variance convention. A sample variance with $m-1$ denominator estimates the population variance differently.
+\begin{alertblock}{Exercise}
+Draw 10 and 100,000 independent exponential samples and compare the resulting mean, variance, and coefficient of variation.
+\end{alertblock}
+\pyref{examples.lecture09_measures}
+\end{frame}
+\begin{frame}{Sampling exercise: complete solution}
+For rate .2/s, theory predicts mean 5 s, variance 25 s$^2$, and CV 1.
+Use $X=-\ln(1-U)/.2$ with seed 4233 and population variance.
+\begin{center}
+\begin{tabular}{rrrr}\toprule
+$n$&Mean&Variance&CV\\\midrule
+10&9.904330&78.807233&.896309\\
+100000&5.005343&24.920318&.997339\\\bottomrule
+\end{tabular}
+\end{center}
+The large-sample mean differs from the target by .00534 s, about 0.107\%. The 10-sample estimate is highly variable. Reproduce these results using the updated Lecture 9 Python module.
+\pyref{examples.lecture09_measures}
+\end{frame}
+\end{document}

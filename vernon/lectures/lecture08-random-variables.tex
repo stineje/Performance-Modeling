@@ -1,0 +1,269 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\input{common.tex}
+\title{8. Random Variables and Distributions}
+\author{James E. Stine}
+\institute{University of Nebraska--Lincoln\\[1mm]
+\footnotesize Based on course notes by Mary K. Vernon (UW--Madison, CS 547)}
+\date{ECEN 4233 -- Spring 2027}
+\begin{document}
+\begin{frame}\titlepage\end{frame}
+\begin{frame}{Learning objectives}
+\begin{itemize}
+\item Describe random workloads using discrete or continuous distributions.
+\item Calculate point, interval and tail probabilities.
+\item Read and construct PMF and CDF representations.
+\item Calculate an expected value and generate samples from a CDF.
+\end{itemize}
+\end{frame}
+\begin{frame}{Where does randomness enter a computer?}
+A cache lookup can be deterministic given the address and cache state. An analyst choosing a request from a trace may know neither.
+\medskip
+
+Suppose 90 of 100 requests hit in 1 ms and 10 miss in 21 ms. Choose one row uniformly. Let $T$ be its latency.
+\begin{block}{Why assign probabilities?}
+The sampling rule gives $P(T=21)=10/100$. It describes this trace exactly. Using .10 for tomorrow's traffic adds an assumption that the workload and cache behavior will persist.
+\end{block}
+\end{frame}
+\begin{frame}{Can a different sampling rule change the answer?}
+Replay those requests back to back on one server. Freeze the replay at a uniformly chosen instant. How likely are we to see a miss?
+\[
+ \frac{10(21)}{90(1)+10(21)}=\frac{210}{300}=.70.
+\]
+\begin{block}{Why the profiler and the request log disagree}
+A miss occupies 21 times as much time as a hit. The profiler sees misses 70\% of the time even though they account for 10\% of requests. Specify what you draw at random before naming a distribution.
+\end{block}
+\end{frame}
+\begin{frame}{Random variables}
+A random variable maps outcomes to numerical values. Examples include processor count, file size, routing decision, and job service time.
+\[
+ p_X(k)=P(X=k),\qquad F_X(x)=P(X\le x).
+\]
+For discrete $X$, its probabilities sum to one. A CDF is nondecreasing, right-continuous and has limits 0 and 1.
+\end{frame}
+\begin{frame}{From experimental outcomes to a random variable}
+A service trace contains requests for 1, 2, 4 or 8 processor cores. Sampling a request is the experiment; its processor count is the random variable.
+\begin{center}
+\begin{tabular}{rrrrr}\toprule
+Cores &1&2&4&8\\\midrule
+Count&20&30&40&10\\
+Probability&.20&.30&.40&.10\\\bottomrule
+\end{tabular}
+\end{center}
+Dividing each count by 100 gives a discrete empirical PMF. Check that it sums to one. The counts in this example are synthetic.
+\end{frame}
+\begin{frame}{A probability refresher for workload modeling}
+For events $A,B$ with $P(B)>0$,
+\[
+ P(A\cup B)=P(A)+P(B)-P(A\cap B),
+\quad P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+\]
+Independence means $P(A\cap B)=P(A)P(B)$.
+For events that partition the sample space, overall probability is the sum of class-conditional probabilities weighted by class probabilities.
+\end{frame}
+\begin{frame}{Probability mass and cumulative probability}
+For a discrete variable, $F(k)-F(k^-)=P(X=k)$.
+\begin{exampleblock}{Illustrative processor request distribution}
+\begin{tabular}{rrrr}
+\toprule
+Processors $k$&1&2&4\\\midrule
+$p(k)$&.25&.50&.25\\
+$F(k)$&.25&.75&1.00\\\bottomrule
+\end{tabular}
+\[
+ P(2\le X\le4)=F(4)-F(2^-)=1-.25=.75.
+\]
+\end{exampleblock}
+For a continuous variable the probability of exactly one value is zero.
+\end{frame}
+\begin{frame}{A discrete CDF is a staircase}
+\begin{columns}
+\column{.46\textwidth}
+For the earlier four-point PMF,
+\[
+ F(x)=\begin{cases}
+ 0&x<1\\
+ .2&1\le x<2\\
+ .5&2\le x<4\\
+ .9&4\le x<8\\
+ 1&x\ge8.
+ \end{cases}
+\]
+\column{.50\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.6cm,xlabel={Processor cores},ylabel={$F(x)$},xmin=0,xmax=9,ymin=0,ymax=1.1]
+\addplot[HuskerRed,thick,const plot] coordinates{(0,0)(1,.2)(2,.5)(4,.9)(8,1)(9,1)};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+A point probability equals the size of a jump at that point.
+\end{frame}
+\begin{frame}{A conditional PMF calculation}
+Using the same processor distribution, define class $B=\{X\ge4\}$.
+\[
+ P(B)=.4+.1=.5,\quad P(X=4\mid B)=.4/.5=.8.
+\]
+The conditional mean is
+\[
+ \Rmean[X\mid X\ge4]=4(.8)+8(.2)=4.8.
+\]
+The aggregate mean will depend on this value and the fraction of jobs in the class.
+\end{frame}
+\begin{frame}{Discrete uniform and file popularity}
+\[
+ p(k)=\frac1{b-a+1},\quad k=a,\ldots,b.
+\]
+For a uniform processor ID from 1 to 256, $p(16)=1/256$.
+\begin{block}{Finite Zipf catalog}
+\[
+ p(k)=\frac{k^{-(1+\alpha)}}{\sum_{j=1}^{M}j^{-(1+\alpha)}}.
+\]
+A finite catalog supports $\alpha=0$. Infinite normalization requires $\alpha>0$ in this convention.
+\end{block}
+\end{frame}
+\begin{frame}{Zipf: a numerical catalog example}
+\begin{columns}
+\column{.46\textwidth}
+For $M=20$ and $\alpha=0$,
+\[
+ H_{20}=\sum_{k=1}^{20}1/k\approx3.5977.
+\]
+Hence $p(1)=.278$ and $p(20)=.0139$. A small number of popular files can account for many requests.
+\column{.51\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.6cm,xlabel={Rank},ylabel={Probability},xmin=0,xmax=21,ymin=0,ymax=.3,ybar]
+\addplot[fill=HuskerRed,draw=HuskerRed,domain=1:20,samples=20]{1/(3.597739657*x)};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{The finite Zipf normalizer changes with exponent}
+For catalog size $M$, weights are $w_k=k^{-(1+\alpha)}$.
+\[
+ P(\mathrm{top}\ m)=
+ \frac{\sum_{k=1}^m w_k}{\sum_{k=1}^M w_k}.
+\]
+For $M=8,\alpha=0$, $H_8=2.717857$, and top-two requests account for $.551905$ of demand. A uniform catalog would allocate $.25$ to the top two files.
+\begin{block}{Cache implication}
+Higher request probability can make a small number of objects relevant to a large fraction of accesses.
+\end{block}
+\end{frame}
+\begin{frame}{Uniform CDFs}
+\begin{columns}
+\column{.47\textwidth}
+Continuous uniform $(30,90)$:
+\[
+ F(x)=\frac{x-30}{60}
+\]
+inside its support. In particular, $F(60)=.5$.
+Discrete uniform from 20 to 29 has $F(24)=.5$.
+\column{.49\textwidth}
+\begin{tikzpicture}
+\begin{axis}[width=\linewidth,height=4.6cm,xlabel={$x$},ylabel={$F(x)$},ymin=0,ymax=1.05]
+\addplot[HuskerRed,thick,domain=0:120,samples=121]{max(0,min(1,(x-30)/60))};
+\addplot[Ink,dashed,thick,domain=0:120,samples=121,const plot]{max(0,min(1,(floor(x)-19)/10))};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+\begin{frame}{Continuous versus discrete intervals}
+For $X\sim U(30,90)$,
+\[
+ P(45<X\le75)=\frac{75-45}{60}=.5.
+\]
+For the discrete uniform law on $20,\ldots,29$,
+\[
+ P(22\le X\le24)=\frac3{10}=.3.
+\]
+The general discrete formula for an inclusive interval is $F(b)-F(a^-)$.
+\end{frame}
+\begin{frame}{Draw a discrete variable using a uniform draw}
+To sample from the four-point CDF, generate $U\in[0,1)$ and choose the first CDF threshold greater than $U$.
+\par\medskip
+\begin{tabular}{lr}
+\toprule Uniform interval & Output\\\midrule
+$[0,.2)$&1\\$[.2,.5)$&2\\$[.5,.9)$&4\\$[.9,1)$&8\\\bottomrule
+\end{tabular}\par\medskip
+For $U=.73$, the selected value is 4. The interval lengths reproduce the required probabilities.
+\end{frame}
+\begin{frame}{Tails and percentile questions}
+For a continuous variable $X$, the upper tail (CCDF) is
+\[
+ \overline F(x)=P(X>x)=1-F(x).
+\]
+The median $m$ typically solves $F(m)=.5$; for exponential .05,
+\[
+ m=-\ln(.5)/.05=13.863,\quad
+ x_{.95}=-\ln(.05)/.05=59.915.
+\]
+The mean of 20 exceeds the median because of the right tail.
+\end{frame}
+\begin{frame}{Exponential distribution}
+\[
+ F(x)=1-e^{-\lambda x},\quad x\ge0.
+\]
+For $\lambda=.05$,
+\[
+ P(10\le X\le30)=e^{-.5}-e^{-1.5}\approx .3834.
+\]
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.63\linewidth,height=3.6cm,xlabel={$x$},ylabel={$F(x)$}]
+\addplot[HuskerRed,thick,domain=0:100,samples=80]{1-exp(-.05*x)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\end{frame}
+\begin{frame}{Generate exponential observations}
+Let $U$ be uniform on $[0,1)$ and solve $U=F_X(x)$ for $x$.
+\[
+ U=1-e^{-\lambda x}
+ \quad\Longrightarrow\quad
+ X=-\frac{\ln(1-U)}{\lambda}.
+\]
+\begin{exampleblock}{$\lambda=.05$}
+A uniform draw of 0.5 gives $X=13.8629$. A draw of 0.9 gives $X=46.0517$.
+\end{exampleblock}
+Use a fixed seed when comparing debugging or teaching results.
+\pyref{solutions.assignment05}
+\end{frame}
+\begin{frame}{Expectation: processor counts}
+For $X$ taking values 1, 2, 4, 8 with probabilities .2,.3,.4,.1,
+\[
+ \Rmean[X]=1(.2)+2(.3)+4(.4)+8(.1)=3.2.
+\]
+\[
+ \Rmean[X^2]=1(.2)+4(.3)+16(.4)+64(.1)=14.2.
+\]
+In a long job sequence, 3.2 is the long-run mean number of requested cores. It need not be an actually observed processor count.
+\end{frame}
+\begin{frame}{A population-of-cores application}
+Suppose arrivals and completions have rate 5 jobs/s. Each job runs for a mean of 2 s, independent of requested cores $X$.
+\[
+ \Rmean[X T]=\Rmean[X]\Rmean[T]=3.2(2)=6.4
+\]
+core-seconds per completed job. The average allocated cores are $5(6.4)=32$ if cores are held during runtime.
+If runtime and processor count are dependent, measure their joint mean instead.
+\pyref{examples.lecture08_random_variables}
+\end{frame}
+\begin{frame}{Discrete expected values}
+\[
+ \Rmean[X]=\sum_k k p_X(k).
+\]
+Bernoulli has $p(1)=p$ and $p(0)=1-p$, hence $\Rmean[X]=p$.
+\begin{exampleblock}{Busy indicator}
+Sample a server at a randomly chosen instant. Let $X$ equal 1 if busy and 0 otherwise. Then $\Rmean[X]=U$.
+\end{exampleblock}
+\pyref{examples.lecture08_random_variables}
+\end{frame}
+\begin{frame}{Practice: check a discrete distribution}
+For processor counts $(1,2,4,8)$ with probabilities $(.2,.3,.4,.1)$, compute mean, variance, CV, and $P(2\le X\le 4)$.
+\[
+ \mu=3.2,\quad \Rmean[X^2]=14.2.
+\]
+\[
+ \sigma^2=14.2-3.2^2=3.96,\quad C=\sqrt{3.96}/3.2=.621867.
+\]
+The interval includes both endpoints: $P(2\le X\le4)=.3+.4=.7$.
+\pyref{examples.lecture08_random_variables}
+\end{frame}
+\end{document}

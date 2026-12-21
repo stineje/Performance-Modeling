@@ -15,6 +15,29 @@
 \item Use a simple FCFS trace to compute waiting times and queue occupancy.
 \end{itemize}
 \end{frame}
+\begin{frame}{Why do queues form on an idle machine?}
+A server needs exactly 5 ms per request. Compare two repeating patterns over a 20 ms cycle.
+\begin{center}
+\begin{tabular}{lccc}\toprule
+Pattern & Arrivals (ms)& Departures (ms)& Mean wait\\\midrule
+Spaced & 0, 10 & 5, 15 & 0 ms\\
+Pair & 0, 0 & 5, 10 & 2.5 ms\\\bottomrule
+\end{tabular}
+\end{center}
+\begin{block}{What would a utilization counter report?}
+Both runs use 10 of 20 ms. In the pair, one request waits 5 ms. Idle time later in the cycle cannot serve that request earlier.
+\end{block}
+\end{frame}
+\begin{frame}{What does a typical request see?}
+Replay the paired arrivals. For 5 ms there are two requests present, for 5 ms there is one, and for 10 ms the server is empty.
+\[
+ \text{Mean occupancy}=\frac{2(5)+1(5)+0(10)}{20}=0.75.
+\]
+A request log instead records response times of 5 and 10 ms.
+\begin{block}{Two ways to take an average}
+A clock gives equal weight to each millisecond. A request log gives equal weight to each completion. Keep the units on both averages. We will soon connect 0.75 requests to 7.5 ms per request.
+\end{block}
+\end{frame}
 \begin{frame}{A single-server queue}
 \begin{center}\queuepicture\end{center}
 \begin{tabular}{ll}\toprule

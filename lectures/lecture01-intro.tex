@@ -16,6 +16,26 @@
 \item Validate a model using a numerical example and a conservation check.
 \end{itemize}
 \end{frame}
+\begin{frame}{Why build a model before buying hardware?}
+A team can afford either a faster processor or a second disk. A benchmark tells us how fast today's machine runs. How can we ask what would happen on a machine we do not yet own?
+\medskip
+
+Start with a request that spends 8 ms computing and 2 ms reading data, in sequence. Assume no waiting.
+\begin{block}{Make a prediction that someone can test}
+Doubling CPU speed gives $4+2=6$ ms. A second disk leaves the single read at 2 ms. If many requests compete for the disk, what did our model leave out?
+\end{block}
+\end{frame}
+\begin{frame}{The same machine under a different load}
+Keep the 8 ms CPU and 2 ms disk. Suppose independent requests arrive at 100 per second. Each second they demand
+\[
+ 100(0.008)=0.8\text{ CPU seconds},\qquad
+ 100(0.002)=0.2\text{ disk seconds}.
+\]
+At 150 requests/s the CPU would owe 1.2 seconds of work every second.
+\begin{block}{Where does the extra work go?}
+With one CPU and no drops, unfinished work accumulates. The 10 ms estimate still describes the work per request. Predicting elapsed time now requires a model of waiting.
+\end{block}
+\end{frame}
 \begin{frame}{A workflow for performance engineering}
 \begin{center}
 \begin{tikzpicture}[>=Stealth,node distance=4mm,

@@ -15,6 +15,27 @@
 \item Assess sensitivity when a model input is unknown.
 \end{itemize}
 \end{frame}
+\begin{frame}{Where does the clock start and stop?}
+A server completes 100 requests/s. An average request waits 12 ms and spends 8 ms in service. Put a separate counter around each stage.
+\[
+ \underbrace{100(.012)}_{\text{waiting}}+
+ \underbrace{100(.008)}_{\text{in service}}=
+ \underbrace{100(.020)}_{\text{whole system}}=2.
+\]
+\begin{block}{How can there be 0.8 requests in service?}
+A single server holds either zero or one request. Its time average is the fraction of time it is busy. That is why Little's law applied to the service stage gives utilization.
+\end{block}
+\end{frame}
+\begin{frame}{What if a request visits the same device twice?}
+Each of the 100 requests/s makes two visits of 4 ms each. Imagine a turnstile at the device entrance. It clicks 200 times per second.
+\[
+ 200\text{ visits/s}\,(.004\text{ s/visit})=
+ 100\text{ requests/s}\,(.008\text{ s/request})=.8.
+\]
+\begin{block}{A quick audit of a performance report}
+Multiplying 100 by .004 gives .4. The units leave a factor of visits per request unaccounted for. Ask what event increments each counter before combining measurements.
+\end{block}
+\end{frame}
 \begin{frame}{Service time, demand and throughput}
 A device has mean service time $S_k$ per visit and $V_k$ visits per transaction.
 \[

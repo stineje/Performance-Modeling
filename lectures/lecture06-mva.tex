@@ -112,6 +112,26 @@ Total transaction response:
  R=V_1R_1^{visit}+V_2R_2^{visit}=27.5\text{ s}.
 \]
 \end{frame}
+\begin{frame}{Why solve a smaller network first?}
+In 1980, Martin Reiser and Stephen Lavenberg described a recursive way to compute means for closed product-form networks. Enumerating every allocation of customers can be expensive.
+\medskip
+
+Even three customers at two centers can be split four ways:
+$(3,0),(2,1),(1,2),(0,3)$.
+\begin{block}{What does an arriving customer need to know?}
+For a first-come, first-served exponential server, mean delay depends on the mean number ahead. The arrival theorem lets us obtain that mean from a smaller system.
+\par\scriptsize\href{https://research.ibm.com/publications/mean-value-analysis-of-closed-multichain-queuing-networks}{Reiser and Lavenberg, JACM (1980)}
+\end{block}
+\end{frame}
+\begin{frame}{Why does the recursion use one fewer customer?}
+Assume one visit per cycle, so $D_k=S_k$. Follow one of three customers. At its arrival, only two others could be ahead. The arrival theorem adds a stronger fact for this model: the others have the equilibrium distribution of the two-customer network.
+\[
+ R_k(3)=D_k[1+Q_k(2)].
+\]
+\begin{block}{Where does the 1 come from?}
+The arrival needs its own service. Each customer ahead adds one mean service time, including the one already in service by exponential memorylessness. With fixed service times, residual work needs separate attention.
+\end{block}
+\end{frame}
 \begin{frame}{Closed networks: arrival theorem}
 A customer arriving at a single-class product-form center in a population-$n$ network sees the equilibrium distribution of the network with that customer removed.
 \[
@@ -119,7 +139,7 @@ A customer arriving at a single-class product-form center in a population-$n$ ne
 \]
 At $n=1$, no other customer is present:
 \[
- R_k(1)=D_k,quad R(1)=\sum_kD_k+D_{delay}.
+ R_k(1)=D_k,\quad R(1)=\sum_kD_k+D_{delay}.
 \]
 Use this base case to build the next population's average queue lengths.
 \end{frame}

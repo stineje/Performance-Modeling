@@ -119,6 +119,28 @@ For the Homework 2 mixture with means 2 and 12 and weights .8 and .2, the overal
 \end{center}
 \small The mixture can have a smaller intermediate tail and a much larger far-right tail.
 \end{frame}
+\begin{frame}{Why split a workload into classes?}
+Fast reads take 1 ms and slow writes take 11 ms. Yesterday 90\% of requests were reads. Today only 60\% are reads.
+\[
+ \begin{aligned}
+ \text{Yesterday}\quad &.9(1)+.1(11)=2\text{ ms},\\
+ \text{Today}\quad &.6(1)+.4(11)=5\text{ ms}.
+ \end{aligned}
+\]
+\begin{block}{Did the implementation slow down?}
+Neither class changed speed. Reweight today's class means using yesterday's mix to compare the implementations under a common workload. Here the adjusted mean returns to 2 ms.
+\end{block}
+\end{frame}
+\begin{frame}{Why do long waits change our prediction?}
+Start with 90 fast-class and 10 slow-class requests. By time $t$, suppose 9 fast and 8 slow requests remain unfinished.
+\[
+ P(\text{slow at launch})=.10,\qquad
+ P(\text{slow}\mid T>t)=8/17\approx .47.
+\]
+\begin{block}{How can memoryless classes produce a memory effect?}
+Even if each class has exponential service, the longer we wait, the more plausible the slow class becomes. Our prediction changes because survival changes the class weights.
+\end{block}
+\end{frame}
 \begin{frame}{Condition on survival in a mixture}
 For the two classes above, at $x=5$ s,
 \[
