@@ -2,6 +2,8 @@
 
 Python examples and worked solutions inspired by Mary K. Vernon's CS 547 course materials, prepared from the supplied Vernon archive for computer-system performance modeling.
 
+**Course textbook** — Leonard Kleinrock, [*Queueing Systems, Volume I: Theory*](https://www.wiley.com/en-us/shop/general-introductory-statistics/queueing-systems-volume-i-p-9780471491101), Wiley, 1975. ISBN 978-0-471-49110-1.
+
 ## Getting started
 
 This repository requires Python 3.10 or newer and uses the standard library.
@@ -77,7 +79,7 @@ All example data that is generated locally is identified as illustrative or synt
 
 ## Beamer lecture notes
 
-Ten lecture decks totaling 255 slides, based on the course handouts, are in [lectures/](lectures/README.md). Run `make -C lectures` to compile them, or open the included PDFs in `lectures/pdf/`. All ten decks include expanded worked solutions with corresponding runnable Python examples. The lecture README maps the calculations to their Python modules.
+Ten lecture decks totaling 256 slides, based on the course handouts, are in [lectures/](lectures/README.md). Run `make -C lectures` to compile them, or open the included PDFs in `lectures/pdf/`. All ten decks include expanded worked solutions with corresponding runnable Python examples. The lecture README maps the calculations to their Python modules.
 
 ## Homework assignments
 

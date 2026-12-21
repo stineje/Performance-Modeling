@@ -1,10 +1,12 @@
 # Beamer lecture notes
 
-Editable LaTeX Beamer decks for the ten lecture topics supplied in the Mary K. Vernon CS 547 archive. The numbering matches the original course handouts, including the gaps in the supplied material. Prepared by James E. Stine for ECEN 4233, Spring 2027, with attribution to Mary K. Vernon. The expanded collection comprises 255 slides with learning objectives, explanatory diagrams, step-by-step derivations, worked examples, and Python commands where applicable. The expanded slides develop the original topics with additional illustrative numerical examples, some aligned with the homework.
+Editable LaTeX Beamer decks for the ten lecture topics supplied in the Mary K. Vernon CS 547 archive. The numbering matches the original course handouts, including the gaps in the supplied material. Prepared by James E. Stine for ECEN 4233, Spring 2027, with attribution to Mary K. Vernon. The expanded collection comprises 256 slides with learning objectives, explanatory diagrams, step-by-step derivations, worked examples, and Python commands where applicable. The expanded slides develop the original topics with additional illustrative numerical examples, some aligned with the homework.
+
+**Course textbook** — Leonard Kleinrock, [*Queueing Systems, Volume I: Theory*](https://www.wiley.com/en-us/shop/general-introductory-statistics/queueing-systems-volume-i-p-9780471491101), Wiley, 1975. ISBN 978-0-471-49110-1.
 
 | Deck | Topic | Slides | Original handout |
 |---|---|---:|---|
-| 01 | Introduction to modeling | 27 | 1.intro.6up.pdf |
+| 01 | Introduction to modeling | 28 | 1.intro.6up.pdf |
 | 02 | Contention and measures | 28 | 2.measures.6up.pdf |
 | 03 | Fundamental laws | 28 | 3.laws.6up-gs.pdf |
 | 04 | Little's law applications | 23 | 4.laws.6up.pdf |
